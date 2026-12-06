@@ -43,6 +43,7 @@ export function SearchInput({
   const tipo = detectarTipoBusca(query);
   const [open, setOpen] = useState(false);
   const [loadingBusca, setLoadingBusca] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
   const [selectedCity, setSelectedCity] = useState<CidadeOption2 | null>(null);
 
   const {
@@ -62,36 +63,25 @@ export function SearchInput({
 
   const onSubmit = async ({ municipio, uf, cnpj }: Props) => {
     setLoadingBusca(true);
-    let queryStr = "";
-    // if (selectedCity) {
-    //   queryStr += `?municipio=${selectedCity?.municipio}&uf=${selectedCity?.uf}`;
-    // }
-
-    if (tipo === "cnpj") {
-      queryStr += `?cnpj=${query}`;
-    }
-
-    if (tipo === "texto") {
-      queryStr += `?municipio=${municipio}&uf=${uf}`;
-    }
+    setErro(null);
 
     try {
-      const data = await getPostos(queryStr);
-
-      console.log("data aq", data);
+      const data = await getPostos(cnpj ? { cnpj } : { municipio, uf });
 
       setPostos(data.postos);
       setFiltros(data.filtros);
       setCidade(data.cidade);
 
-      const lat = data.cidade.lat;
-      const lng = data.cidade.lng;
-
-      moveMap(lng, lat);
+      // a API devolve cidade: null quando não consegue localizar o município
+      if (data.cidade) {
+        moveMap(data.cidade.lng, data.cidade.lat);
+      } else if (data.postos[0]) {
+        moveMap(data.postos[0].lng, data.postos[0].lat);
+      }
 
       setQuery("");
-    } catch (err) {
-      console.log("err", err);
+    } catch {
+      setErro("Não foi possível carregar os postos. Tente novamente.");
     } finally {
       setLoadingBusca(false);
     }
@@ -120,9 +110,15 @@ export function SearchInput({
         onClick={() => setOpen(true)}
         variant='outline'
         className='w-full my-2'
+        disabled={loadingBusca}
       >
-        Pesquisar postos
+        {loadingBusca ? "Buscando postos..." : "Pesquisar postos"}
       </Button>
+      {erro && (
+        <p role='alert' className='text-sm text-destructive'>
+          {erro}
+        </p>
+      )}
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command>
           <CommandInput
@@ -153,7 +149,7 @@ export function SearchInput({
               <CommandGroup heading='CNPJ'>
                 <CommandItem
                   disabled={!cnpjCompleto}
-                  onSelect={() => onSubmit(query.replace(/\D/g, ""))}
+                  onSelect={() => onSubmit({ cnpj: query.replace(/\D/g, "") })}
                 >
                   {cnpjCompleto
                     ? `Buscar posto com CNPJ ${query}`
