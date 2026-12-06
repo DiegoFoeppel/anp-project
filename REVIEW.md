@@ -36,3 +36,7 @@
 9. **Painel no celular:** a lateral fixa de 380 px ocupa a tela toda no celular. Em telas pequenas, usar um painel inferior (o `Sheet` do shadcn já está no projeto) que sobe sobre o mapa.
 10. **Acessibilidade:** `aria-label` nos botões só com ícone, foco visível no diálogo de busca e contraste das cores de bandeira/produto.
 11. **Busca por "Pesquisar nesta área":** botão no mapa que busca postos na região visível, usando o endpoint de coordenadas ou o `bbox` do `/geojson`. Dá uma navegação mais natural que clicar num ponto.
+
+## Também corrigido (fora da lista original)
+
+- ✅ **Lista sem ordenação:** a ordenação de `getPostosParaLista` estava comentada. Agora ordena do menor preço (padrão), com postos sem preço no fim, e aceita `MAIOR_PRECO` e `NOME`. Ainda não há controle na tela para trocar a ordem (ver sugestão de UI/UX).
