@@ -1,35 +1,18 @@
 import { FuelIcon } from "lucide-react";
-
-import {
-  shellLogo,
-  ipirangaLogo,
-  petrobrasLogo,
-  aleLogo,
-  spLogo,
-} from "../helpers/logos";
-
-export const BANDEIRA_LOGOS: Record<string, string> = {
-  RAIZEN: shellLogo,
-  IPIRANGA: ipirangaLogo,
-  VIBRA: petrobrasLogo,
-  ALE: aleLogo,
-  SP: spLogo,
-};
+import { logoDaBandeira } from "@/helpers/bandeiras";
 
 type BandeiraIconProps = {
-  bandeira?: string | null;
   distribuidora?: string | null;
 };
 
-const BandeiraIcon = ({ bandeira, distribuidora }: BandeiraIconProps) => {
-  const logo = (distribuidora ?? "").split(" ")[0];
-  const res = bandeira ? bandeira : logo;
+const BandeiraIcon = ({ distribuidora }: BandeiraIconProps) => {
+  const logo = logoDaBandeira(distribuidora);
 
-  if (BANDEIRA_LOGOS[res]) {
+  if (logo) {
     return (
       <img
-        src={BANDEIRA_LOGOS[res]}
-        alt='Logo da marca'
+        src={logo}
+        alt={`Bandeira ${distribuidora}`}
         className='size-4.5 rounded-full object-cover'
       />
     );

@@ -38,10 +38,7 @@ const MapContent = ({ filteredPostos }: MapContentProps) => {
           >
             <MarkerContent className=''>
               <div className='flex flex-row items-center gap-1 rounded-full bg-white p-1 text-[11px] font-semibold text-black shadow-md dark:bg-black dark:text-white border'>
-                <BandeiraIcon
-                  bandeira={posto.bandeira}
-                  distribuidora={posto.distribuidora}
-                />
+                <BandeiraIcon distribuidora={posto.distribuidora} />
                 {posto.precoExibicao && (
                   <span className=''>{posto.precoExibicao}</span>
                 )}

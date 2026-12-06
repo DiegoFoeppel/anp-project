@@ -15,7 +15,6 @@ export type Info = {
   precos: Preco[];
   // calculado no frontend por getPreco, para o combustível escolhido
   precoExibicao?: number | null;
-  bandeira?: string | null;
   nome?: string | null;
   dataColeta?: string | null;
 };
