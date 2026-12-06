@@ -47,7 +47,7 @@
 
 ## Pendências novas
 
-1. **Logo da bandeira na lista:** `BANDEIRA_LOGOS` usa chaves curtas (`RAIZEN`, `IPIRANGA`...), mas `RenderPostosList` consulta com o nome completo da distribuidora. `BandeiraIcon` usa só a primeira palavra e acerta mais. Unificar numa função só.
+1. ~~**Logo da bandeira inconsistente**~~: ✅ `helpers/bandeiras.ts` é a fonte única (`chaveBandeira`, `logoDaBandeira`, `isBandeiraBranca`), usada pelo mapa e pela lista. Aceita `RAIZEN MIME` como `RAIZEN`, sem confundir `ALESAT` com `ALE`. Veja "Bandeira x distribuidora" abaixo.
 2. **Marcadores sem limite:** `MapContent` desenha um marcador por posto filtrado. Para cidades grandes convém renderizar só os postos dentro da área visível ou usar `MapClusterLayer`.
 3. **Ordem sem controle:** a lista usa `MENOR_PRECO` fixo. `getPostosParaLista` já aceita `MAIOR_PRECO` e `NOME`; falta o seletor na tela.
 4. **Busca com `useMutation`:** ver item 5 da lista de correções.
@@ -61,3 +61,11 @@ Nenhum endpoint novo é necessário para os requisitos atuais: `/api/postos/cida
 - `/api/lpc/coordinates` devolve os filtros e o `totalPostos`, mas o frontend ainda não usa o `totalPostos`.
 - `/api/postos/geojson` (com `bbox`) não traz preços, então não serve ainda para "Pesquisar nesta área" (sugestão 11). Seria preciso um endpoint por `bbox` com preços.
 - O backend não manda `bandeira` nem `nome`; só `distribuidora`. A UI chama isso de "Bandeira".
+
+## Bandeira x distribuidora (dados reais do banco)
+
+- `postos_via_api.distribuidora` (cadastro de revendedores) cobre todos os postos e usa nomes curtos: `BANDEIRA BRANCA` (22 mil), `VIBRA`, `IPIRANGA`, `RAIZEN`, `ALE`, `SP`, `RAIZEN MIME`... **É a fonte confiável**, e a única que a API manda.
+- `precos_lpc.bandeira` só existe para postos do LPC e não serve como bandeira do posto: as linhas de GLP trazem a marca do gás (`ULTRAGAZ`, `LIQUIGÁS`...), e 261 CNPJs têm mais de uma bandeira. Há também divergências com o cadastro (ex.: 36 postos `VIBRA` com bandeira `LIQUIGÁS`).
+- Por isso o frontend usa só `distribuidora`, e "Bandeira" é apenas o rótulo na tela. O campo `bandeira` morto saiu do tipo `Info`.
+- Sem logo no projeto para `RODOIL`, `CHARRUA`, `SABBÁ` e outras (aparece o ícone de combustível). Para `BANDEIRA BRANCA` o ícone genérico é o certo. Basta adicionar o arquivo em `src/assets`, em `helpers/logos.ts` e na tabela `LOGOS` de `helpers/bandeiras.ts`.
+- No backend, `getByFilter`/`filtros.distribuidoras` em `lpcController` (rota `/teste`) ainda usa a tabela legada `postos`, com outro formato. Vale unificar quando o item 11 do review do backend for resolvido.
