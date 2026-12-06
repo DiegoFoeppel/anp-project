@@ -11,7 +11,7 @@
 ## Correções (bugs e dívida técnica)
 
 1. ~~**Build quebrado por `baseUrl`**~~: ✅ `baseUrl` removido dos tsconfigs. O `tsc -b` agora mostra os erros de tipo que ele escondia (95 restantes, em 16 arquivos). Eles viram as tasks 8 e 11.
-2. ~~**Filtro de bandeira grava a chave errada**~~: ✅ corrigido em `Filters.tsx` (agora grava `bandeira`, e o rótulo virou "Bandeira").
+2. ~~**Filtro de bandeira grava a chave errada**~~: ✅ corrigido. O select lia `bandeira` e gravava `distribuidora`. A API não manda `bandeira`: `filtros.bandeiras` é montado a partir de `distribuidora`. Por isso o estado e o filtro usam `distribuidora` e a tela mostra o rótulo "Bandeira". (Uma primeira correção usou `bandeira` e escondia todos os postos; foi revertida.)
 3. ~~**`axios` fora do `package.json`**~~: ✅ adicionado às dependências.
 4. ~~**Hook duplicado e errado**~~: ✅ `usePostosQuery.ts` removido.
 5. 🟡 **Busca fora da camada de hooks:** o service agora é a única porta para a API (inclusive `MapClick`), mas `SearchInput` ainda guarda loading e erro em `useState` em vez de `useMutation`. Fica como refatoração opcional.
