@@ -104,3 +104,22 @@ describe("getPostosParaMapa", () => {
     expect(r.map((p) => p.id)).toEqual(["ok"]);
   });
 });
+
+describe("data de coleta do preço exibido", () => {
+  it("usa a data do preço do combustível escolhido", () => {
+    const posto = {
+      ...base,
+      precos: [
+        { produto: "ETANOL", preco: "4,50", precoNumero: 4.5, dataColeta: "2026-01-01" },
+        { produto: "GASOLINA COMUM", preco: "6,50", precoNumero: 6.5, dataColeta: "2026-02-02" },
+      ],
+    };
+    const [r] = getPostosParaLista([posto], "GASOLINA COMUM", {}, "", false);
+    expect(r.dataColeta).toBe("2026-02-02");
+  });
+
+  it("fica null quando o posto não tem o combustível", () => {
+    const [r] = getPostosParaLista([{ ...base, precos: [] }], "GASOLINA COMUM", {}, "", false);
+    expect(r.dataColeta).toBeNull();
+  });
+});

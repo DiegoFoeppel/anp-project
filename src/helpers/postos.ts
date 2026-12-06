@@ -53,6 +53,7 @@ export const getPreco = (postos: Info[], combustivel: string) => {
     return {
       ...posto,
       precoExibicao: itemPreco ? precoComoNumero(itemPreco) : null,
+      dataColeta: itemPreco?.dataColeta ?? null,
     };
   });
 
