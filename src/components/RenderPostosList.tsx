@@ -1,17 +1,24 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { BANDEIRA_LOGOS } from "./BandeiraIcon";
-import { Funnel, SlidersHorizontal } from "lucide-react";
 
 import { formatarDataBR } from "@/helpers/functions";
 import { MapPin, Fuel } from "lucide-react";
+import type { Info } from "@/helpers/types";
 
-const PostoItem = ({ posto, onClick }) => {
+const PostoItem = ({
+  posto,
+  onClick,
+}: {
+  posto: Info;
+  onClick: (posto: Info) => void;
+}) => {
   // precoExibicao vem injetado pela nossa função getPostosParaLista (ex: 5.79)
-  const temPreco = typeof posto.precoExibicao === "number";
+  const preco = posto.precoExibicao;
+  const temPreco = typeof preco === "number";
 
-  const precoFormatado = temPreco
-    ? posto.precoExibicao.toLocaleString("pt-BR", {
+  const precoFormatado = typeof preco === "number"
+    ? preco.toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL",
       })
@@ -26,7 +33,7 @@ const PostoItem = ({ posto, onClick }) => {
       <div className='flex items-start justify-between gap-3'>
         <div className='flex items-center gap-2.5 min-w-0'>
           {/* Logo da Bandeira */}
-          {BANDEIRA_LOGOS[posto.distribuidora] ? (
+          {posto.distribuidora && BANDEIRA_LOGOS[posto.distribuidora] ? (
             <img
               src={BANDEIRA_LOGOS[posto.distribuidora]}
               alt={`Bandeira ${posto.distribuidora}`}
@@ -144,10 +151,15 @@ const PostoItem = ({ posto, onClick }) => {
 //   );
 // };
 
-const RenderPostosList = ({ postos, moveMap }) => {
+type RenderPostosListProps = {
+  postos: Info[];
+  moveMap: (lng: number, lat: number, zoom?: number) => void;
+};
+
+const RenderPostosList = ({ postos, moveMap }: RenderPostosListProps) => {
   const [search, setSearch] = useState("");
 
-  const handleSearch = (e) => {
+  const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;
     setSearch(text);
   };
@@ -166,7 +178,8 @@ const RenderPostosList = ({ postos, moveMap }) => {
     });
   }, [postos, search]);
 
-  const handleMove = (posto) => {
+  const handleMove = (posto: Info) => {
+    if (posto.lat === null || posto.lng === null) return;
     moveMap(posto.lng, posto.lat, 15);
   };
 
