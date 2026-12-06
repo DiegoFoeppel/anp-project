@@ -1,21 +1,23 @@
+// Formato devolvido por GET /api/lpc (ver anp-backend, db/queries.ts).
+// `bandeira`, `nome` e `dataColeta` não vêm mais da API: ficam opcionais por legado.
 export type Info = {
-  id: string;
+  codigoSimp: string;
   cnpj: string;
-  nome: string;
-  municipio: string;
-  estado: string;
-  bandeira: string;
-  distribuidora: string;
-  cep: string;
-  razaoSocial: string;
-  fantasia: string;
-  endereco: string;
-  bairro: string;
-  lat: number;
-  lng: number;
-  dataColeta: string;
+  uf: string | null;
+  razaoSocial: string | null;
+  distribuidora: string | null;
+  endereco: string | null;
+  cidade: string | null;
+  cep: string | null;
+  bairro: string | null;
+  lat: number | null;
+  lng: number | null;
   precos: Preco[];
-  precoExibicao: number | null;
+  // calculado no frontend por getPreco, para o combustível escolhido
+  precoExibicao?: number | null;
+  bandeira?: string | null;
+  nome?: string | null;
+  dataColeta?: string | null;
 };
 
 export type Filtros = {
