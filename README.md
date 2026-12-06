@@ -1,32 +1,45 @@
-# React + TypeScript + Vite
+# MapANP — frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Dashboard em mapa para consultar os postos de combustível do Brasil com os dados abertos da ANP. Busque por cidade ou CNPJ, veja os postos no mapa e numa lista lateral, e compare os preços do combustível escolhido.
 
-Currently, two official plugins are available:
+Os postos cobertos pelo **LPC (Levantamento de Preços de Combustíveis)** mostram preços. Os demais aparecem só com dados cadastrais e localização.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Este projeto é o frontend. Os dados vêm da API do projeto `anp-backend` (Express + PostgreSQL/PostGIS).
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React 19, TypeScript, Vite, Tailwind v4, shadcn/base-ui, MapLibre GL, TanStack Query e axios.
 
-## Expanding the Oxlint configuration
+## Como rodar
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+1. Suba o backend (`anp-backend`, porta 8001 por padrão).
+2. Instale as dependências: `npm install`.
+3. Crie o `.env` na raiz com a URL da API:
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+   ```
+   VITE_API_URL=http://localhost:8001
+   ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+4. Inicie o servidor de desenvolvimento: `npm run dev`.
+
+## Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | servidor de desenvolvimento (Vite) |
+| `npm run build` | `tsc -b` + build de produção |
+| `npm run lint` | oxlint |
+| `npm run preview` | serve o build de produção |
+
+## Estrutura
+
+- `src/api`, `src/services`, `src/hooks`: axios, chamadas à API e hooks do TanStack Query.
+- `src/components/MapExample.tsx`: tela principal, dona do estado (postos, filtros, combustível, cidade).
+- `src/helpers/postos.ts`: filtros, preço de exibição e ordenação da lista e do mapa.
+- `src/components/ui`: componentes shadcn e o wrapper do MapLibre.
+
+## Documentação do projeto
+
+- [`spec.md`](spec.md): objetivo, requisitos, critérios de aceite e o status de cada um.
+- [`REVIEW.md`](REVIEW.md): revisão do código, o que já foi corrigido e sugestões de UI/UX.
+- [`CLAUDE.md`](CLAUDE.md): guia para o Claude Code (comandos, arquitetura e regras de commit).
