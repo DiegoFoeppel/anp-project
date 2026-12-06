@@ -1,8 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useQuery } from "@tanstack/react-query";
-import { getCities, getPostos } from "@/services/postosService";
+import { getPostos } from "@/services/postosService";
 import { detectarTipoBusca } from "@/helpers/functions";
 
 import {
@@ -15,51 +14,51 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import type {
+  Cidade,
   CidadeOption,
-  CidadeOption2,
+  Filtros,
+  Info,
   Props,
-  QueryType,
 } from "@/helpers/types";
 import { useCitiesQuery } from "@/hooks/useCitiesQuery";
 
-const defaultCity = {
-  municipio: "FORTALEZA",
-  uf: "CE",
+type SearchInputProps = {
+  setPostos: Dispatch<SetStateAction<Info[]>>;
+  setFiltros: Dispatch<SetStateAction<Filtros>>;
+  setCidade: Dispatch<SetStateAction<Cidade | null>>;
+  moveMap: (lng: number, lat: number, zoom?: number) => void;
+  query: string;
+  setQuery: Dispatch<SetStateAction<string>>;
 };
 
 export function SearchInput({
   setPostos,
   setFiltros,
+  setCidade,
   moveMap,
   query,
   setQuery,
-  setCidade,
-  setLoadMode,
-  cidade,
-}) {
-  const [type, setType] = useState<QueryType>("municipio");
-
+}: SearchInputProps) {
   const debouncedSearchTerm = useDebounce(query, 500);
   const tipo = detectarTipoBusca(query);
   const [open, setOpen] = useState(false);
   const [loadingBusca, setLoadingBusca] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [selectedCity, setSelectedCity] = useState<CidadeOption2 | null>(null);
 
   const {
     data: cidades = [],
-    isLoading,
-    error,
+    isLoading: carregandoCidades,
+    isError: erroCidades,
   } = useCitiesQuery(debouncedSearchTerm);
 
-  const opcoes: CidadeOption[] =
-    cidades.length > 0 &&
-    cidades.map((c: { municipio: string; uf: string }) => ({
+  const opcoes: CidadeOption[] = cidades.map(
+    (c: { municipio: string; uf: string }) => ({
       municipio: c.municipio,
       uf: c.uf,
       label: `${c.municipio} - ${c.uf}`,
       value: `${c.municipio}-${c.uf}`,
-    }));
+    }),
+  );
 
   const onSubmit = async ({ municipio, uf, cnpj }: Props) => {
     setLoadingBusca(true);
@@ -73,10 +72,11 @@ export function SearchInput({
       setCidade(data.cidade);
 
       // a API devolve cidade: null quando não consegue localizar o município
-      if (data.cidade) {
-        moveMap(data.cidade.lng, data.cidade.lat);
-      } else if (data.postos[0]) {
-        moveMap(data.postos[0].lng, data.postos[0].lat);
+      const alvo = [data.cidade, ...data.postos].find(
+        (p) => p && p.lat !== null && p.lng !== null,
+      );
+      if (alvo && alvo.lat !== null && alvo.lng !== null) {
+        moveMap(alvo.lng, alvo.lat);
       }
 
       setQuery("");
@@ -87,19 +87,9 @@ export function SearchInput({
     }
   };
 
-  const handleSelect = async (opcao) => {
+  const handleSelect = (opcao: CidadeOption) => {
     setOpen(false);
-    setSelectedCity({
-      municipio: opcao.municipio,
-      uf: opcao.uf,
-    }); // aqui os DOIS valores saem juntos
-
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    onSubmit({
-      municipio: opcao.municipio,
-      uf: opcao.uf,
-    });
+    onSubmit({ municipio: opcao.municipio, uf: opcao.uf });
   };
 
   const cnpjCompleto = query.replace(/\D/g, "").length === 14;
@@ -129,10 +119,15 @@ export function SearchInput({
           <CommandList>
             {tipo === "texto" && (
               <>
-                <CommandEmpty>Nenhuma cidade encontrada.</CommandEmpty>
+                <CommandEmpty>
+                  {erroCidades
+                    ? "Não foi possível buscar as cidades."
+                    : carregandoCidades
+                      ? "Buscando cidades..."
+                      : "Nenhuma cidade encontrada."}
+                </CommandEmpty>
                 <CommandGroup heading='Cidades'>
-                  {opcoes.length > 0 &&
-                    opcoes.map((opcao) => (
+                  {opcoes.map((opcao) => (
                       <CommandItem
                         key={opcao.value}
                         value={opcao.value}

@@ -39,8 +39,8 @@ export type QueryType = "cnpj" | "municipio";
 export type Cidade = {
   nome: string;
   uf: string;
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
 };
 
 export type CidadeOption = {
