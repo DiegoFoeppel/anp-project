@@ -8,12 +8,13 @@ import {
   MarkerTooltip,
 } from "./ui/map";
 import { Button } from "./ui/button";
-import axios from "axios";
+import { getPostosPorCoordenadas } from "@/services/postosService";
 
 // For child components inside Map, use the useMap hook
 function MapClick({ setPostos, setLoadMode }) {
   const { map, isLoaded } = useMap();
   const [coordinates, setCoordinates] = useState(null);
+  const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
     if (!map || !isLoaded) return;
@@ -39,13 +40,12 @@ function MapClick({ setPostos, setLoadMode }) {
       if (!coordinates) return;
 
       const { lat, lng } = coordinates;
-      const response = await axios.get(
-        `http://localhost:8001/api/lpc/coordinates?lat=${lat}&lng=${lng}`,
-      );
+      const data = await getPostosPorCoordenadas(lat, lng);
 
-      setPostos(response.data.postos);
-    } catch (err) {
-      console.log("err", err);
+      setPostos(data.postos);
+      setErro(null);
+    } catch {
+      setErro("Não foi possível carregar os postos próximos.");
     }
   };
 
@@ -58,6 +58,11 @@ function MapClick({ setPostos, setLoadMode }) {
       <MarkerPopup>
         <p>Buscar postos próximos: </p>
         <Button onClick={handleLoad}> Carregar postos</Button>
+        {erro && (
+          <p role="alert" className="text-sm text-destructive">
+            {erro}
+          </p>
+        )}
       </MarkerPopup>
 
       <MarkerTooltip>
