@@ -34,7 +34,7 @@ There is no lint gate in the build. Check types with `npx tsc -b` (currently fai
 
 See `REVIEW.md` for the full list. Code comments and identifiers are mostly in Portuguese. Highlights:
 
-- `SearchInput` calls the service directly and keeps loading/error in local state instead of TanStack Query mutations. `npx tsc -b` still reports type errors (mostly untyped props), tracked in `REVIEW.md`.
+- `SearchInput` calls the service directly and keeps loading/error in local state instead of a TanStack Query mutation. The API returns `distribuidora` (not `bandeira`); the UI labels it "Bandeira" and filters on `distribuidora`. Prices arrive as text (`"7,29"`); use `precoComoNumero` rather than `preco`. See `REVIEW.md`.
 
 ## Git workflow
 

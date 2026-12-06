@@ -10,17 +10,17 @@
 
 ## Correções (bugs e dívida técnica)
 
-1. ~~**Build quebrado por `baseUrl`**~~: ✅ `baseUrl` removido dos tsconfigs. O `tsc -b` agora mostra os erros de tipo que ele escondia (95 restantes, em 16 arquivos). Eles viram as tasks 8 e 11.
+1. ~~**Build quebrado**~~: ✅ `baseUrl` removido e os 114 erros de tipo corrigidos. `npm run build` passa.
 2. ~~**Filtro de bandeira grava a chave errada**~~: ✅ corrigido. O select lia `bandeira` e gravava `distribuidora`. A API não manda `bandeira`: `filtros.bandeiras` é montado a partir de `distribuidora`. Por isso o estado e o filtro usam `distribuidora` e a tela mostra o rótulo "Bandeira". (Uma primeira correção usou `bandeira` e escondia todos os postos; foi revertida.)
 3. ~~**`axios` fora do `package.json`**~~: ✅ adicionado às dependências.
 4. ~~**Hook duplicado e errado**~~: ✅ `usePostosQuery.ts` removido.
 5. 🟡 **Busca fora da camada de hooks:** o service agora é a única porta para a API (inclusive `MapClick`), mas `SearchInput` ainda guarda loading e erro em `useState` em vez de `useMutation`. Fica como refatoração opcional.
 6. ~~**Erros engolidos**~~: ✅ `SearchInput` e `MapClick` mostram mensagem (`role="alert"`) quando a API falha, e `cidade: null` não quebra mais a busca (o mapa vai para o primeiro posto).
 7. ~~**Query string sem encode**~~: ✅ o service usa `params` do axios.
-8. **Props sem tipo:** `SearchInput`, `Filters` e `TogglePostos` recebem props sem tipagem (any implícito). `setMode={() => setMode(prev => !prev)}` em `Filters` ignora o valor do `Switch`.
-9. **`console.log` espalhados** em `MapExample` e `SearchInput`.
-10. **Estado ruim em `MapExample`:** `geojson` e `loadMode` nunca recebem valor útil, e `filtros` é tipado como `Filtros[]` mas guarda um objeto.
-11. 🟡 **Código morto:** `Autocomplete.tsx`, `Filter.tsx` e `SearchTabs.tsx` já foram removidos (✅). Pendente: `MapExample.tsx` tem muito código comentado e `Info2` em `helpers/postos.ts` parece sobra de teste. `SearchInput.tsx` tem 11 avisos de variável sem uso. O nome `MapExample` também é herança do exemplo do shadcn; `MapView` ou `Dashboard` diria melhor o que é.
+8. ~~**Props sem tipo**~~: ✅ todas as props estão tipadas e `npx tsc -b` passa sem erros (eram 114). `Filters` passa `setMode` direto ao `Switch`.
+9. ~~**`console.log` espalhados**~~: ✅ removidos de `MapExample` e `SearchInput`.
+10. ~~**Estado ruim em `MapExample`**~~: ✅ `geojson`, `loadMode` e imports sem uso removidos; `filtros` agora é `Filtros`. A ordem da lista é a constante `MENOR_PRECO` até existir um controle na tela.
+11. ~~**Código morto**~~: ✅ componentes sem uso, `Info2`, código comentado de `helpers/postos.ts`, `usePostosQuery.ts` e variáveis sem uso removidos. Resta código comentado em `MapExample.tsx` e `RenderPostosList.tsx`, e o nome `MapExample` (herança do exemplo do shadcn; `MapView` diria melhor).
 12. ~~**Sem testes**~~: 🟡 Vitest configurado (`npm test`) com testes de `aplicarFiltros` e `getPostosParaLista`. Faltam `detectarTipoBusca` e a ordenação.
 
 ## Sugestões de UI/UX (para você decidir, nada disso foi aplicado)
@@ -41,3 +41,23 @@
 
 - ✅ **Lista sem ordenação:** a ordenação de `getPostosParaLista` estava comentada. Agora ordena do menor preço (padrão), com postos sem preço no fim, e aceita `MAIOR_PRECO` e `NOME`. Ainda não há controle na tela para trocar a ordem (ver sugestão de UI/UX).
 - ✅ **URL fixa em `MapClick`:** chamava `http://localhost:8001` direto e ignorava `VITE_API_URL`. Agora usa `getPostosPorCoordenadas` do service.
+- ✅ **Preço como texto:** a API manda `preco` como texto com vírgula (`"7,29"`) e `precoNumero`. O frontend usava o texto cru, então a ordenação daria `NaN`. `precoComoNumero` usa `precoNumero` e, na falta dele, converte o texto. `PostoItem` mostra `R$ 7,29` ou "Indisponível".
+- ✅ **Formato da API:** o tipo `Info` agora reflete `GET /api/lpc` (`codigoSimp`, campos anuláveis, sem `bandeira`/`nome`). A data de coleta da lista vem do preço do combustível escolhido, e não mais de `posto.dataColeta`.
+- ✅ **Postos sem coordenada** não vão mais para o mapa nem quebram o `flyTo`.
+
+## Pendências novas
+
+1. **Logo da bandeira na lista:** `BANDEIRA_LOGOS` usa chaves curtas (`RAIZEN`, `IPIRANGA`...), mas `RenderPostosList` consulta com o nome completo da distribuidora. `BandeiraIcon` usa só a primeira palavra e acerta mais. Unificar numa função só.
+2. **Marcadores sem limite:** `MapContent` desenha um marcador por posto filtrado. Para cidades grandes convém renderizar só os postos dentro da área visível ou usar `MapClusterLayer`.
+3. **Ordem sem controle:** a lista usa `MENOR_PRECO` fixo. `getPostosParaLista` já aceita `MAIOR_PRECO` e `NOME`; falta o seletor na tela.
+4. **Busca com `useMutation`:** ver item 5 da lista de correções.
+5. **Bundle de 1,5 MB:** o `vite build` avisa do tamanho. Dá para separar o MapLibre com `import()` dinâmico.
+
+## Backend (`anp-backend`): endpoints necessários?
+
+Nenhum endpoint novo é necessário para os requisitos atuais: `/api/postos/cidades`, `/api/lpc` e `/api/lpc/coordinates` cobrem RF1 a RF9. Pontos a considerar, nada feito lá:
+
+- `/api/lpc` não tem paginação, e a busca só por UF devolveria o estado inteiro.
+- `/api/lpc/coordinates` devolve os filtros e o `totalPostos`, mas o frontend ainda não usa o `totalPostos`.
+- `/api/postos/geojson` (com `bbox`) não traz preços, então não serve ainda para "Pesquisar nesta área" (sugestão 11). Seria preciso um endpoint por `bbox` com preços.
+- O backend não manda `bandeira` nem `nome`; só `distribuidora`. A UI chama isso de "Bandeira".
