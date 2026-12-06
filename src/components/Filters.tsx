@@ -27,12 +27,12 @@ export function Filters({
 
       <SelectCombo
         data={filtros.bandeiras}
-        nome='Distribuidora'
+        nome='Bandeira'
         value={multipleFilters.bandeira}
         onSelect={(valor) =>
           setMultipleFilters((prev) => ({
             ...prev,
-            distribuidora: valor,
+            bandeira: valor,
           }))
         }
       />
