@@ -49,7 +49,7 @@ O **LPC (Levantamento de Preços de Combustíveis)** cobre só parte dos postos.
 5. Postos sem preço aparecem com os dados cadastrais e sem quebrar a tela.
 6. Falha de rede ou 4xx/5xx da API mostra uma mensagem ao usuário, e a tela não fica travada.
 7. O combustível escolhido persiste após recarregar a página.
-8. `npx tsc -b` e `npm run lint` rodam sem erros.
+8. `npx tsc -b`, `npm run lint` e `npm test` rodam sem erros.
 
 ## Status dos critérios de aceite
 

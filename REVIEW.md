@@ -11,7 +11,7 @@
 ## Correções (bugs e dívida técnica)
 
 1. ~~**Build quebrado por `baseUrl`**~~: ✅ `baseUrl` removido dos tsconfigs. O `tsc -b` agora mostra os erros de tipo que ele escondia (95 restantes, em 16 arquivos). Eles viram as tasks 8 e 11.
-2. **Filtro de bandeira grava a chave errada:** em `Filters.tsx`, o select "Distribuidora" usa `multipleFilters.bandeira` para ler, mas grava `distribuidora`. A seleção não volta ao select e pode não filtrar.
+2. ~~**Filtro de bandeira grava a chave errada**~~: ✅ corrigido em `Filters.tsx` (agora grava `bandeira`, e o rótulo virou "Bandeira").
 3. ~~**`axios` fora do `package.json`**~~: ✅ adicionado às dependências.
 4. **Hook duplicado e errado:** `hooks/usePostosQuery.ts` exporta `useCitiesQuery` com `queryFn: getPostos`. O nome e a função estão trocados, e ninguém usa o arquivo.
 5. **Busca fora da camada de hooks:** `SearchInput.onSubmit` chama `getPostos` direto e guarda tudo em `useState`. Uma `useMutation` (ou `useQuery`) traria loading e erro de graça, e o `loadingBusca` hoje nem é exibido.
@@ -21,7 +21,7 @@
 9. **`console.log` espalhados** em `MapExample` e `SearchInput`.
 10. **Estado ruim em `MapExample`:** `geojson` e `loadMode` nunca recebem valor útil, e `filtros` é tipado como `Filtros[]` mas guarda um objeto.
 11. 🟡 **Código morto:** `Autocomplete.tsx`, `Filter.tsx` e `SearchTabs.tsx` já foram removidos (✅). Pendente: `MapExample.tsx` tem muito código comentado e `Info2` em `helpers/postos.ts` parece sobra de teste. `SearchInput.tsx` tem 11 avisos de variável sem uso. O nome `MapExample` também é herança do exemplo do shadcn; `MapView` ou `Dashboard` diria melhor o que é.
-12. **Sem testes:** não há runner. Um Vitest para `helpers/postos.ts` e `detectarTipoBusca` cobriria a lógica mais frágil, que é filtro, ordenação e preço.
+12. ~~**Sem testes**~~: 🟡 Vitest configurado (`npm test`) com testes de `aplicarFiltros` e `getPostosParaLista`. Faltam `detectarTipoBusca` e a ordenação.
 
 ## Sugestões de UI/UX (para você decidir, nada disso foi aplicado)
 

@@ -11,9 +11,10 @@ MapANP: a React 19 + TypeScript + Vite frontend that shows Brazilian gas station
 - `npm run dev` — Vite dev server
 - `npm run build` — `tsc -b && vite build` (type-check is part of the build)
 - `npm run lint` — oxlint (config in `.oxlintrc.json`)
+- `npm test` — Vitest (`tests/`). Um teste só: `npx vitest run tests/postos.test.ts -t "nome"`.
 - `npm run preview` — preview the production build
 
-There is no test runner or lint gate in the build. Check types with `npx tsc -b` (currently fails on a deprecated `baseUrl`, see `REVIEW.md`).
+There is no lint gate in the build. Check types with `npx tsc -b` (currently fails on a deprecated `baseUrl`, see `REVIEW.md`).
 
 `spec.md` holds the product spec and acceptance criteria; `REVIEW.md` holds the code review and UI/UX suggestions. Update both as items get fixed. The backend lives in `C:\Programming\anp-backend` and has its own `spec.md`.
 
