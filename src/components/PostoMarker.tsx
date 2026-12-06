@@ -1,7 +1,8 @@
 import { MarkerPopup } from "./ui/map";
 import PostoItem from "./PostoItem";
+import type { Info } from "@/helpers/types";
 
-const PostoMarker = ({ posto }) => {
+const PostoMarker = ({ posto }: { posto: Info }) => {
   return (
     <MarkerPopup className='w-75'>
       <div className='space-y-1'>

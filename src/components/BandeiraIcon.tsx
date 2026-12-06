@@ -16,8 +16,13 @@ export const BANDEIRA_LOGOS: Record<string, string> = {
   SP: spLogo,
 };
 
-const BandeiraIcon = ({ bandeira, distribuidora }) => {
-  const logo = distribuidora.split(" ")[0];
+type BandeiraIconProps = {
+  bandeira?: string | null;
+  distribuidora?: string | null;
+};
+
+const BandeiraIcon = ({ bandeira, distribuidora }: BandeiraIconProps) => {
+  const logo = (distribuidora ?? "").split(" ")[0];
   const res = bandeira ? bandeira : logo;
 
   if (BANDEIRA_LOGOS[res]) {

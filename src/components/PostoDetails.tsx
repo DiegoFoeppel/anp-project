@@ -10,8 +10,15 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import PostoItem from "./PostoItem";
+import type { Info } from "@/helpers/types";
 
-export function PostoDetails({ posto, open, onOpenChange }) {
+type PostoDetailsProps = {
+  posto: Info | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+export function PostoDetails({ posto, open, onOpenChange }: PostoDetailsProps) {
   if (!posto) return;
 
   const temPrecos = posto.precos.length > 0;
