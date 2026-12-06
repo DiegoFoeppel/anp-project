@@ -7,7 +7,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldLabel } from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -24,14 +24,21 @@ import {
 //   { label: "Blueberry", value: "blueberry" },
 // ];
 
-export function SelectInvalid({ data, nome, onSelect, value }) {
+type SelectProps = {
+  data: string[];
+  nome: string;
+  value: string;
+  onSelect: (valor: string) => void;
+};
+
+export function SelectInvalid({ data, nome, onSelect, value }: SelectProps) {
   return (
     <Field className='w-full mb-2 p-0'>
       <FieldLabel>{nome}</FieldLabel>
       <Select
         value={value}
         onValueChange={(currentValue) => {
-          onSelect(currentValue);
+          onSelect(currentValue ?? "");
         }}
       >
         <SelectTrigger>
@@ -51,14 +58,14 @@ export function SelectInvalid({ data, nome, onSelect, value }) {
   );
 }
 
-export function SelectCombo({ data, nome, onSelect, value }) {
+export function SelectCombo({ data, nome, onSelect, value }: SelectProps) {
   return (
     <>
       <Combobox
         items={data}
         value={value}
         onValueChange={(currentValue) => {
-          onSelect(currentValue);
+          onSelect(currentValue ?? "");
         }}
       >
         <ComboboxInput placeholder={nome} showClear />
