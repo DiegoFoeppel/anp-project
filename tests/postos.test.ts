@@ -67,3 +67,29 @@ describe("ordenação da lista", () => {
     expect(postos.map((p) => p.id)).toEqual(copia);
   });
 });
+
+describe("preço vindo da API (texto com vírgula)", () => {
+  const mk = (id: string, preco: string, precoNumero?: number | null) => ({
+    ...base,
+    id,
+    precos: [{ produto: "GASOLINA COMUM", preco, precoNumero }],
+  });
+
+  it("usa precoNumero para ordenar, e não o texto", () => {
+    const postos = [mk("caro", "10,10", 10.1), mk("barato", "9,99", 9.99)];
+    const r = getPostosParaLista(postos, "GASOLINA COMUM", {}, "", false);
+    expect(r.map((p) => p.id)).toEqual(["barato", "caro"]);
+    expect(r[0].precoExibicao).toBe(9.99);
+  });
+
+  it("converte o texto quando precoNumero não vem", () => {
+    const postos = [mk("b", "7,29"), mk("a", "6,49")];
+    const r = getPostosParaLista(postos, "GASOLINA COMUM", {}, "", false);
+    expect(r.map((p) => [p.id, p.precoExibicao])).toEqual([["a", 6.49], ["b", 7.29]]);
+  });
+
+  it("trata preço inválido como sem preço", () => {
+    const r = getPostosParaLista([mk("x", "", null)], "GASOLINA COMUM", {}, "", true);
+    expect(r).toEqual([]);
+  });
+});

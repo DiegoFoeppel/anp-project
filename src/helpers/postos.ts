@@ -75,6 +75,24 @@ export const aplicarFiltros = (posto: Posto, filtros: Filtros): boolean => {
   });
 };
 
+// A API manda `preco` como texto com vírgula ("7,29") e `precoNumero` já convertido.
+// Aceita também número puro. Devolve null quando não há valor válido.
+export const precoComoNumero = (p: {
+  preco?: string | number | null;
+  precoNumero?: number | null;
+}): number | null => {
+  if (typeof p.precoNumero === "number" && Number.isFinite(p.precoNumero)) {
+    return p.precoNumero;
+  }
+  if (typeof p.preco === "number") {
+    return Number.isFinite(p.preco) ? p.preco : null;
+  }
+  if (!p.preco) return null;
+
+  const n = Number(String(p.preco).replace(/[^\d,.-]/g, "").replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+};
+
 export const getPreco = (postos: Info[], combustivel: string) => {
   const data = postos.map((posto) => {
     const itemPreco = posto.precos?.find(
@@ -83,7 +101,7 @@ export const getPreco = (postos: Info[], combustivel: string) => {
 
     return {
       ...posto,
-      precoExibicao: itemPreco ? itemPreco.preco : null,
+      precoExibicao: itemPreco ? precoComoNumero(itemPreco) : null,
     };
   });
 
