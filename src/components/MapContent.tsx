@@ -1,74 +1,35 @@
-import React, { useEffect, useState } from "react";
-import {
-  MapClusterLayer,
-  MapMarker,
-  MarkerContent,
-  MarkerPopup,
-  MarkerTooltip,
-  useMap,
-} from "./ui/map";
+import { useState } from "react";
+import { MapMarker, MarkerContent, MarkerTooltip, useMap } from "./ui/map";
 import BandeiraIcon from "./BandeiraIcon";
-import PostoMarker from "./PostoMarker";
 import { PostoDetails } from "./PostoDetails";
-import { cn } from "@/lib/utils";
+import type { Info } from "@/helpers/types";
 
-const MapContent = ({ postos, filteredPostos, postosGeojson, combustivel }) => {
-  const { map, isLoaded } = useMap();
-  const [zoom, setZoom] = useState<number | null>(null);
-  const [bounds, setBounds] = useState<maplibregl.LngLatBounds | null>(null);
+type MapContentProps = {
+  filteredPostos: Info[];
+};
 
-  const [selectedPosto, setSelectedPosto] = useState(null);
+const MapContent = ({ filteredPostos }: MapContentProps) => {
+  const { isLoaded } = useMap();
+
+  const [selectedPosto, setSelectedPosto] = useState<Info | null>(null);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (!map || !isLoaded) return;
+  if (!isLoaded) return null;
 
-    // pega valor inicial
-    setZoom(map.getZoom());
-    setBounds(map.getBounds());
-
-    // atualiza sempre que o usuário mover/der zoom no mapa
-    const handleMove = () => {
-      setZoom(map.getZoom());
-      setBounds(map.getBounds());
-    };
-
-    map.on("moveend", handleMove);
-    return () => {
-      map.off("moveend", handleMove);
-    };
-  }, [map, isLoaded]);
-
-  if (zoom === null || bounds === null) return null;
-
-  const postosVisiveis = filteredPostos.filter((p) =>
-    bounds.contains([p.lng, p.lat]),
-  );
-  const handleClick = (posto) => {
+  const handleClick = (posto: Info) => {
     setSelectedPosto(posto);
     setOpen(true);
   };
 
   return (
     <>
-      {/* {zoom < 13 && (
-        <MapClusterLayer
-          data={postosGeojson}
-          clusterRadius={50}
-          clusterMaxZoom={13}
-          point
-          renderPoint={(feature) => (
-            <BandeiraIcon bandeira={feature.properties.bandeira} />
-          )}
-        />
-      )} */}
       <PostoDetails
         open={open}
         onOpenChange={() => setOpen((prev) => !prev)}
         posto={selectedPosto}
       />
-      {postos.length > 0 &&
-        filteredPostos.map((posto) => (
+      {filteredPostos.map((posto) =>
+        posto.lat === null || posto.lng === null ? null : (
           <MapMarker
             key={posto.codigoSimp}
             longitude={posto.lng}
@@ -77,7 +38,6 @@ const MapContent = ({ postos, filteredPostos, postosGeojson, combustivel }) => {
           >
             <MarkerContent className=''>
               <div className='flex flex-row items-center gap-1 rounded-full bg-white p-1 text-[11px] font-semibold text-black shadow-md dark:bg-black dark:text-white border'>
-                {/* <div className='bg-primary flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-white shadow-lg dark:bg-black'> */}
                 <BandeiraIcon
                   bandeira={posto.bandeira}
                   distribuidora={posto.distribuidora}
@@ -90,7 +50,8 @@ const MapContent = ({ postos, filteredPostos, postosGeojson, combustivel }) => {
 
             <MarkerTooltip>{posto.razaoSocial}</MarkerTooltip>
           </MapMarker>
-        ))}
+        ),
+      )}
     </>
   );
 };

@@ -3,10 +3,9 @@ import { type Filtros, type Info } from "../helpers/types";
 import { SearchInput } from "./SearchInput";
 import { Filters } from "./Filters";
 import RenderPostosList from "./RenderPostosList";
-import { useEffect, useMemo, useRef, useState } from "react";
-import axios from "axios";
+import { useMemo, useRef, useState } from "react";
 import MapContent from "./MapContent";
-import { SelectCombo, SelectInvalid } from "./Select";
+import { SelectInvalid } from "./Select";
 import MapClick from "./MapClick";
 import { tiposCombustiveis } from "@/helpers/functions";
 import { type Cidade } from "../helpers/types";
@@ -16,12 +15,14 @@ import { MapPin } from "lucide-react";
 export function MyMap() {
   const [mode, setMode] = useState(false);
   const [postos, setPostos] = useState<Info[]>([]);
-  const [filtros, setFiltros] = useState<Filtros[]>([]);
+  const [filtros, setFiltros] = useState<Filtros>({
+    bairros: [],
+    bandeiras: [],
+  });
   const [query, setQuery] = useState("Fortal");
   const [cidade, setCidade] = useState<Cidade | null>(null);
-  const [geojson, setGeojson] = useState(null);
-  const [loadMode, setLoadMode] = useState(null);
-  const [ordem, setOrdem] = useState("");
+  // sem controle na tela ainda: a lista sai do menor para o maior preço
+  const ordem = "MENOR_PRECO";
 
   const [combustivel, setCombustivel] = useState(() => {
     return localStorage.getItem("combustivel") ?? "";
@@ -31,8 +32,6 @@ export function MyMap() {
     bairro: "",
     distribuidora: "",
   });
-
-  console.log(multipleFilters);
 
   const postosParaMapa = useMemo(
     () => getPostosParaMapa(postos, multipleFilters, combustivel, mode),
@@ -65,9 +64,6 @@ export function MyMap() {
     localStorage.setItem("combustivel", combustivel);
   };
 
-  console.log("selected cit");
-
-  console.log("filtros", filtros);
   return (
     <div className='flex h-screen w-screen'>
       <aside className='w-[380px] flex-shrink-0 h-full overflow-y-auto border-r bg-background flex flex-col p-4'>
@@ -123,18 +119,15 @@ export function MyMap() {
         <Map
           ref={mapRef}
           center={
-            postos[0] ? [postos[0].lng, postos[0].lat] : [-38.5434, -3.71839]
+            postos[0]?.lng != null && postos[0]?.lat != null
+              ? [postos[0].lng, postos[0].lat]
+              : [-38.5434, -3.71839]
           }
           zoom={11}
         >
-          <MapClick setPostos={setPostos} setLoadMode={setLoadMode} />
+          <MapClick setPostos={setPostos} />
 
-          <MapContent
-            postos={postos}
-            filteredPostos={postosParaMapa}
-            postosGeojson={geojson}
-            combustivel={combustivel}
-          />
+          <MapContent filteredPostos={postosParaMapa} />
 
           <MapControls />
         </Map>

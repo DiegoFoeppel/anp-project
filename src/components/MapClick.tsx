@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import type { MapMouseEvent } from "maplibre-gl";
+import type { Info } from "@/helpers/types";
 import {
   useMap,
-  Map,
   MarkerContent,
   MapMarker,
   MarkerPopup,
@@ -11,19 +12,24 @@ import { Button } from "./ui/button";
 import { getPostosPorCoordenadas } from "@/services/postosService";
 
 // For child components inside Map, use the useMap hook
-function MapClick({ setPostos, setLoadMode }) {
+function MapClick({
+  setPostos,
+}: {
+  setPostos: Dispatch<SetStateAction<Info[]>>;
+}) {
   const { map, isLoaded } = useMap();
-  const [coordinates, setCoordinates] = useState(null);
+  const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(
+    null,
+  );
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
     if (!map || !isLoaded) return;
 
-    const handleClick = (e) => {
+    const handleClick = (e: MapMouseEvent) => {
       const { lat, lng } = e.lngLat;
 
       setCoordinates({ lat: lat, lng: lng });
-      setLoadMode("postos-raio");
     };
 
     map.on("contextmenu", handleClick);
