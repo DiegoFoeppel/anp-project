@@ -107,6 +107,8 @@ export const getPostosParaMapa = (
 };
 
 // 2. Derivação para a Lista
+// ordem: "MENOR_PRECO" (padrão, também para ""), "MAIOR_PRECO" ou "NOME".
+// Postos sem preço do combustível ficam sempre no fim.
 export const getPostosParaLista = (
   postos: any[],
   combustivelAtivo: string,
@@ -116,21 +118,26 @@ export const getPostosParaLista = (
 ) => {
   if (!postos) return [];
 
-  return getPreco(postos, combustivelAtivo).filter((posto) => {
-    // apenas precos -> mode true posto.precoExibicao !== null
-    // todos mode = false
-    if (mode && posto.precoExibicao === null) {
-      return false;
-    }
+  return getPreco(postos, combustivelAtivo)
+    .filter((posto) => {
+      // mode true: só postos com preço; mode false: todos
+      if (mode && posto.precoExibicao === null) {
+        return false;
+      }
 
-    return aplicarFiltros(posto, filtros);
-  });
+      return aplicarFiltros(posto, filtros);
+    })
+    .sort((a, b) => {
+      if (ordem === "NOME") {
+        return (a.razaoSocial ?? "").localeCompare(b.razaoSocial ?? "");
+      }
 
-  // .sort((a, b) => {
-  //   if (ordem === "MENOR_PRECO") return a.precoExibicao - b.precoExibicao;
-  //   if (ordem === "MAIOR_PRECO") return b.precoExibicao - a.precoExibicao;
-  //   if (ordem === "NOME") return a.razaoSocial.localeCompare(b.razaoSocial);
-  //   if (ordem === "") return;
-  //   return 0;
-  // });
+      if (a.precoExibicao === null && b.precoExibicao === null) return 0;
+      if (a.precoExibicao === null) return 1;
+      if (b.precoExibicao === null) return -1;
+
+      return ordem === "MAIOR_PRECO"
+        ? b.precoExibicao - a.precoExibicao
+        : a.precoExibicao - b.precoExibicao;
+    });
 };

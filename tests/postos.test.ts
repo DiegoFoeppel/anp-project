@@ -36,3 +36,34 @@ describe("getPostosParaLista", () => {
     expect(r.map((p) => p.id)).toEqual(["1"]);
   });
 });
+
+describe("ordenação da lista", () => {
+  const mk = (id: string, preco?: number, razaoSocial = id) => ({
+    ...base,
+    id,
+    razaoSocial,
+    precos: preco === undefined ? [] : [{ produto: "GASOLINA COMUM", preco }],
+  });
+  const postos = [mk("b", 7), mk("sem"), mk("a", 6), mk("c", 8)];
+  const ids = (ordem?: string) =>
+    getPostosParaLista(postos, "GASOLINA COMUM", {}, ordem, false).map((p) => p.id);
+
+  it("por padrão ordena do menor preço e deixa postos sem preço no fim", () => {
+    expect(ids()).toEqual(["a", "b", "c", "sem"]);
+    expect(ids("")).toEqual(["a", "b", "c", "sem"]);
+  });
+
+  it("MAIOR_PRECO ordena do maior e mantém os sem preço no fim", () => {
+    expect(ids("MAIOR_PRECO")).toEqual(["c", "b", "a", "sem"]);
+  });
+
+  it("NOME ordena por razão social", () => {
+    expect(ids("NOME")).toEqual(["a", "b", "c", "sem"]);
+  });
+
+  it("não altera o array de entrada", () => {
+    const copia = postos.map((p) => p.id);
+    ids();
+    expect(postos.map((p) => p.id)).toEqual(copia);
+  });
+});
