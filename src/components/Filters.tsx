@@ -5,7 +5,7 @@ import { TogglePostos } from "./TogglePostos";
 
 export type FiltrosSelecionados = {
   bairro: string;
-  bandeira: string;
+  distribuidora: string;
 };
 
 type FiltersProps = {
@@ -42,11 +42,11 @@ export function Filters({
       <SelectCombo
         data={filtros.bandeiras}
         nome='Bandeira'
-        value={multipleFilters.bandeira}
+        value={multipleFilters.distribuidora}
         onSelect={(valor) =>
           setMultipleFilters((prev) => ({
             ...prev,
-            bandeira: valor,
+            distribuidora: valor,
           }))
         }
       />

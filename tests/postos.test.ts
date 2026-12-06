@@ -5,29 +5,29 @@ const base = {
   id: "1",
   cnpj: "00000000000191",
   bairro: "CENTRO",
-  bandeira: "SHELL",
+  distribuidora: "SHELL",
   precos: [{ produto: "GASOLINA COMUM", preco: 6.5 }],
 };
 
 describe("aplicarFiltros", () => {
   it("deixa passar quando não há filtro selecionado", () => {
-    expect(aplicarFiltros(base as never, { bairro: "", bandeira: "" })).toBe(true);
+    expect(aplicarFiltros(base as never, { bairro: "", distribuidora: "" })).toBe(true);
   });
 
-  it("filtra por bandeira ignorando caixa", () => {
-    expect(aplicarFiltros(base as never, { bandeira: "shell" })).toBe(true);
-    expect(aplicarFiltros(base as never, { bandeira: "IPIRANGA" })).toBe(false);
+  it("filtra por distribuidora (a bandeira da UI) ignorando caixa", () => {
+    expect(aplicarFiltros(base as never, { distribuidora: "shell" })).toBe(true);
+    expect(aplicarFiltros(base as never, { distribuidora: "IPIRANGA" })).toBe(false);
   });
 });
 
 describe("getPostosParaLista", () => {
   const postos = [
     base,
-    { ...base, id: "2", bandeira: "IPIRANGA", precos: [] },
+    { ...base, id: "2", distribuidora: "IPIRANGA", precos: [] },
   ];
 
-  it("mantém só os postos da bandeira escolhida", () => {
-    const r = getPostosParaLista(postos, "GASOLINA COMUM", { bandeira: "IPIRANGA" }, "", false);
+  it("mantém só os postos da distribuidora escolhida", () => {
+    const r = getPostosParaLista(postos, "GASOLINA COMUM", { distribuidora: "IPIRANGA" }, "", false);
     expect(r.map((p) => p.id)).toEqual(["2"]);
   });
 

@@ -29,7 +29,7 @@ export function MyMap() {
 
   const [multipleFilters, setMultipleFilters] = useState({
     bairro: "",
-    bandeira: "",
+    distribuidora: "",
   });
 
   console.log(multipleFilters);
