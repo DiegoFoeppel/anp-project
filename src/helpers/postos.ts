@@ -1,62 +1,13 @@
 // helpers/postos.ts
 import { type Info } from "./types";
-export interface Preco {
-  produto: string;
-  preco: number;
-}
 
-export interface Info2 {
-  razaoSocial: string;
-  bairro?: string;
-  bandeira?: string;
-  precos: Preco[];
-  [key: string]: any;
-}
+// Filtros selecionados na tela: chave = campo do posto, valor = texto escolhido.
+type Filtros = Record<string, string | undefined>;
 
-// export const postosLista = (
-//   data: Info[],
-//   combustivel: string,
-//   ordem: string,
-//   multipleFilters: Record<string, any>,
-//   mode?: boolean,
-// ) => {
-//   if (!data || data.length === 0) return [];
-
-//   return data
-//     .map((posto) => {
-//       const itemPreco = posto.precos?.find(
-//         (p) => p.produto.toUpperCase() === combustivel.toUpperCase(),
-//       );
-
-//       return {
-//         ...posto,
-//         precoExibicao: itemPreco ? itemPreco.preco : null,
-//       };
-//     })
-//     .sort((a, b) => {
-//       if (a.precoExibicao === null) return 1;
-//       if (b.precoExibicao === null) return -1;
-
-//       if (ordem === "MENOR_PRECO") return a.precoExibicao - b.precoExibicao;
-//       if (ordem === "MAIOR_PRECO") return b.precoExibicao - a.precoExibicao;
-//       if (ordem === "NOME") return a.razaoSocial.localeCompare(b.razaoSocial);
-//       return 0;
-//     });
-// };
-
-interface Posto {
-  bairro?: string;
-  bandeira?: string;
-  [key: string]: any;
-}
-
-interface Filtros {
-  bairro?: string;
-  bandeira?: string;
-  [key: string]: any;
-}
-
-export const aplicarFiltros = (posto: Posto, filtros: Filtros): boolean => {
+export const aplicarFiltros = (
+  posto: Record<string, unknown>,
+  filtros: Filtros,
+): boolean => {
   return Object.entries(filtros).every(([chave, valorFiltro]) => {
     // Se o filtro não foi selecionado, for 'TODOS' ou vazio, deixa o posto passar
     // Ignora a chave 'exibirPreco' aqui pois já foi tratada acima
@@ -111,12 +62,16 @@ export const getPreco = (postos: Info[], combustivel: string) => {
 // 1. Derivação para o Mapa
 export const getPostosParaMapa = (
   postos: any[],
-  filtros: Record<string, any>,
+  filtros: Filtros,
   combustivel: string,
   mode: boolean,
 ) => {
   if (!postos) return [];
   return getPreco(postos, combustivel).filter((posto) => {
+    // sem coordenada não há onde desenhar o marcador
+    if (typeof posto.lat !== "number" || typeof posto.lng !== "number") {
+      return false;
+    }
     if (mode && posto.precoExibicao === null) {
       return false;
     }
@@ -130,7 +85,7 @@ export const getPostosParaMapa = (
 export const getPostosParaLista = (
   postos: any[],
   combustivelAtivo: string,
-  filtros: Record<string, any>,
+  filtros: Filtros,
   ordem: string = "MENOR_PRECO",
   mode: boolean,
 ) => {

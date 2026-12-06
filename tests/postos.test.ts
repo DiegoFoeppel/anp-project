@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aplicarFiltros, getPostosParaLista } from "../src/helpers/postos";
+import { aplicarFiltros, getPostosParaLista, getPostosParaMapa } from "../src/helpers/postos";
 
 const base = {
   id: "1",
@@ -91,5 +91,16 @@ describe("preço vindo da API (texto com vírgula)", () => {
   it("trata preço inválido como sem preço", () => {
     const r = getPostosParaLista([mk("x", "", null)], "GASOLINA COMUM", {}, "", true);
     expect(r).toEqual([]);
+  });
+});
+
+describe("getPostosParaMapa", () => {
+  it("não manda para o mapa postos sem coordenada", () => {
+    const postos = [
+      { ...base, id: "ok", lat: -3.7, lng: -38.5 },
+      { ...base, id: "sem", lat: null, lng: null },
+    ];
+    const r = getPostosParaMapa(postos, {}, "GASOLINA COMUM", false);
+    expect(r.map((p) => p.id)).toEqual(["ok"]);
   });
 });
