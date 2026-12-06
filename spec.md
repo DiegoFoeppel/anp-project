@@ -64,4 +64,4 @@ Legenda: ✅ atendido · 🟡 parcial · ⬜ pendente.
 | 5 | 🟡 | não verificado manualmente |
 | 6 | ⬜ | os erros só vão para o `console.log` |
 | 7 | ✅ | `localStorage` em `MapExample` |
-| 8 | ⬜ | `tsc -b` falha por `baseUrl` obsoleto; `axios` fora do `package.json`; lint com avisos |
+| 8 | 🟡 | `baseUrl` e `axios` corrigidos; `tsc -b` ainda tem 95 erros de tipo (ver REVIEW.md) |
