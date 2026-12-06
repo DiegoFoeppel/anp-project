@@ -20,13 +20,16 @@ export type Info = {
 
 export type Filtros = {
   bairros: string[];
-  distribuidora: string[];
-  ceps: string[];
+  bandeiras: string[];
 };
 
 export type Preco = {
   produto: string;
-  preco: number;
+  // texto cru da API, com vírgula decimal (ex.: "7,29")
+  preco: string | number | null;
+  // valor já convertido pela API (ex.: 7.29)
+  precoNumero?: number | null;
+  dataColeta?: string | null;
 };
 
 export type QueryType = "cnpj" | "municipio";

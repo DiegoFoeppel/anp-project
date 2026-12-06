@@ -1,15 +1,18 @@
 import { colors, formatarDataBR } from "@/helpers/functions";
 import { cn } from "@/lib/utils";
+import { precoComoNumero } from "@/helpers/postos";
+import type { Preco } from "@/helpers/types";
 
-const PostoItem = ({ item }) => {
-  // Garante que o valor venha como número e formatado em BRL (Ex: R$ 5,89)
+const PostoItem = ({ item }: { item: Preco }) => {
+  // A API manda o preço como texto ("7,29"); converte e formata em BRL (Ex: R$ 5,89)
+  const valor = precoComoNumero(item);
   const precoFormatado =
-    typeof item.preco === "number"
-      ? item.preco.toLocaleString("pt-BR", {
+    valor === null
+      ? "Indisponível"
+      : valor.toLocaleString("pt-BR", {
           style: "currency",
           currency: "BRL",
-        })
-      : `R$ ${item.preco}`;
+        });
 
   return (
     <div

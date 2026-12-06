@@ -21,7 +21,7 @@ export function formatarDataBR(
   return new Intl.DateTimeFormat("pt-BR").format(data);
 }
 
-export const colors = {
+export const colors: Record<string, string> = {
   ETANOL: "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
   "DIESEL S10":
     "bg-yellow-50 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300",
