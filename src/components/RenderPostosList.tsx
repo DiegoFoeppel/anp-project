@@ -1,6 +1,6 @@
 import { useMemo, useState, type ChangeEvent } from "react";
 import { Input } from "@/components/ui/input";
-import { BANDEIRA_LOGOS } from "./BandeiraIcon";
+import { logoDaBandeira } from "@/helpers/bandeiras";
 
 import { formatarDataBR } from "@/helpers/functions";
 import { MapPin, Fuel } from "lucide-react";
@@ -14,6 +14,7 @@ const PostoItem = ({
   onClick: (posto: Info) => void;
 }) => {
   // precoExibicao vem injetado pela nossa função getPostosParaLista (ex: 5.79)
+  const logo = logoDaBandeira(posto.distribuidora);
   const preco = posto.precoExibicao;
   const temPreco = typeof preco === "number";
 
@@ -33,9 +34,9 @@ const PostoItem = ({
       <div className='flex items-start justify-between gap-3'>
         <div className='flex items-center gap-2.5 min-w-0'>
           {/* Logo da Bandeira */}
-          {posto.distribuidora && BANDEIRA_LOGOS[posto.distribuidora] ? (
+          {logo ? (
             <img
-              src={BANDEIRA_LOGOS[posto.distribuidora]}
+              src={logo}
               alt={`Bandeira ${posto.distribuidora}`}
               className='h-7 w-7 shrink-0 object-contain rounded-md border p-0.5'
             />
