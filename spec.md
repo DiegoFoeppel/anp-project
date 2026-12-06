@@ -62,6 +62,6 @@ Legenda: ✅ atendido · 🟡 parcial · ⬜ pendente.
 | 3 | 🟡 | ordenação em `getPostosParaLista`; conferir a posição dos postos sem preço |
 | 4 | 🟡 | o filtro de bandeira grava a chave `distribuidora` no estado (ver REVIEW.md, item 2) |
 | 5 | 🟡 | não verificado manualmente |
-| 6 | ⬜ | os erros só vão para o `console.log` |
+| 6 | ✅ | mensagem de erro na busca e na busca por raio; botão mostra "Buscando postos..." |
 | 7 | ✅ | `localStorage` em `MapExample` |
 | 8 | 🟡 | `baseUrl` e `axios` corrigidos; `tsc -b` ainda tem 95 erros de tipo (ver REVIEW.md) |

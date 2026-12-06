@@ -13,10 +13,10 @@
 1. ~~**Build quebrado por `baseUrl`**~~: ✅ `baseUrl` removido dos tsconfigs. O `tsc -b` agora mostra os erros de tipo que ele escondia (95 restantes, em 16 arquivos). Eles viram as tasks 8 e 11.
 2. ~~**Filtro de bandeira grava a chave errada**~~: ✅ corrigido em `Filters.tsx` (agora grava `bandeira`, e o rótulo virou "Bandeira").
 3. ~~**`axios` fora do `package.json`**~~: ✅ adicionado às dependências.
-4. **Hook duplicado e errado:** `hooks/usePostosQuery.ts` exporta `useCitiesQuery` com `queryFn: getPostos`. O nome e a função estão trocados, e ninguém usa o arquivo.
-5. **Busca fora da camada de hooks:** `SearchInput.onSubmit` chama `getPostos` direto e guarda tudo em `useState`. Uma `useMutation` (ou `useQuery`) traria loading e erro de graça, e o `loadingBusca` hoje nem é exibido.
-6. **Erros engolidos:** os `catch` só fazem `console.log`. O usuário não vê nada se a API falhar ou se `data.cidade` vier `null` (o backend pode devolver `cidade: null`, e `data.cidade.lat` quebraria).
-7. **Query string sem encode:** `?municipio=${municipio}&uf=${uf}` e `?cnpj=${query}` não passam por `encodeURIComponent`. Usar `params` do axios resolveria isso.
+4. ~~**Hook duplicado e errado**~~: ✅ `usePostosQuery.ts` removido.
+5. 🟡 **Busca fora da camada de hooks:** o service agora é a única porta para a API (inclusive `MapClick`), mas `SearchInput` ainda guarda loading e erro em `useState` em vez de `useMutation`. Fica como refatoração opcional.
+6. ~~**Erros engolidos**~~: ✅ `SearchInput` e `MapClick` mostram mensagem (`role="alert"`) quando a API falha, e `cidade: null` não quebra mais a busca (o mapa vai para o primeiro posto).
+7. ~~**Query string sem encode**~~: ✅ o service usa `params` do axios.
 8. **Props sem tipo:** `SearchInput`, `Filters` e `TogglePostos` recebem props sem tipagem (any implícito). `setMode={() => setMode(prev => !prev)}` em `Filters` ignora o valor do `Switch`.
 9. **`console.log` espalhados** em `MapExample` e `SearchInput`.
 10. **Estado ruim em `MapExample`:** `geojson` e `loadMode` nunca recebem valor útil, e `filtros` é tipado como `Filtros[]` mas guarda um objeto.
@@ -40,3 +40,4 @@
 ## Também corrigido (fora da lista original)
 
 - ✅ **Lista sem ordenação:** a ordenação de `getPostosParaLista` estava comentada. Agora ordena do menor preço (padrão), com postos sem preço no fim, e aceita `MAIOR_PRECO` e `NOME`. Ainda não há controle na tela para trocar a ordem (ver sugestão de UI/UX).
+- ✅ **URL fixa em `MapClick`:** chamava `http://localhost:8001` direto e ignorava `VITE_API_URL`. Agora usa `getPostosPorCoordenadas` do service.
