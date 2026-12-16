@@ -14,7 +14,7 @@ React 19, TypeScript, Vite, Tailwind v4, shadcn/base-ui, MapLibre GL, TanStack Q
 
 1. Suba o backend (`anp-backend`, porta 8001 por padrão).
 2. Instale as dependências: `npm install`.
-3. Crie o `.env` na raiz com a URL da API:
+3. Copie `.env.example` para `.env` e ajuste a URL da API, se precisar:
 
    ```
    VITE_API_URL=http://localhost:8001
