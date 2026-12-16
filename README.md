@@ -34,7 +34,7 @@ React 19, TypeScript, Vite, Tailwind v4, shadcn/base-ui, MapLibre GL, TanStack Q
 ## Estrutura
 
 - `src/api`, `src/services`, `src/hooks`: axios, chamadas à API e hooks do TanStack Query.
-- `src/components/MapExample.tsx`: tela principal, dona do estado (postos, filtros, combustível, cidade).
+- `src/components/MapView.tsx`: tela principal, dona do estado (postos, filtros, combustível, cidade).
 - `src/helpers/postos.ts`: filtros, preço de exibição e ordenação da lista e do mapa.
 - `src/components/ui`: componentes shadcn e o wrapper do MapLibre.
 

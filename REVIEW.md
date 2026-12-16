@@ -23,6 +23,15 @@
 11. ~~**Código morto**~~: ✅ componentes sem uso, `Info2`, código comentado de `helpers/postos.ts`, `usePostosQuery.ts` e variáveis sem uso removidos. Resta código comentado em `MapExample.tsx` e `RenderPostosList.tsx`, e o nome `MapExample` (herança do exemplo do shadcn; `MapView` diria melhor).
 12. ~~**Sem testes**~~: 🟡 Vitest configurado (`npm test`) com testes de `aplicarFiltros` e `getPostosParaLista`. Faltam `detectarTipoBusca` e a ordenação.
 
+## Corrigido depois
+
+- ✅ Primeira visita sem preços: o combustível começa em Gasolina Comum.
+- ✅ Busca com acento: o `cmdk` filtrava de novo os resultados do servidor (`shouldFilter={false}`).
+
+- ✅ Revisão de consistência: formato de preço e unidade, busca por CNPJ, mensagens de vazio, filtros limpos a cada busca, busca por nome também no mapa, detalhes sem blur, textos em português. `MapExample` virou `MapView` e `PostoMarker` foi removido.
+
+- ✅ Painel do posto com hierarquia (preço em destaque e idade da coleta, endereço, CNPJ, copiar, "Como chegar") e botão para limpar a busca por nome.
+
 ## Sugestões de UI/UX (para você decidir, nada disso foi aplicado)
 
 1. **Feedback de carregamento e erro:** hoje a busca não mostra nada enquanto espera. Um skeleton na lista, um spinner no botão e um aviso de erro ("Não foi possível carregar os postos. Tentar de novo") resolvem a maior lacuna da experiência.

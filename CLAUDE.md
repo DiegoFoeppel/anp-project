@@ -14,9 +14,9 @@ MapANP: a React 19 + TypeScript + Vite frontend that shows Brazilian gas station
 - `npm test` — Vitest (`tests/`). Um teste só: `npx vitest run tests/postos.test.ts -t "nome"`.
 - `npm run preview` — preview the production build
 
-There is no lint gate in the build. Check types with `npx tsc -b` (currently fails on a deprecated `baseUrl`, see `REVIEW.md`).
+There is no lint gate in the build. Check types with `npx tsc -b`.
 
-`spec.md` holds the product spec and acceptance criteria; `REVIEW.md` holds the code review and UI/UX suggestions. Update both as items get fixed. The backend lives in `C:\Programming\anp-backend` and has its own `spec.md`.
+`spec.md` holds the product spec and acceptance criteria; `REVIEW.md` holds the code review and UI/UX suggestions. Update both as items get fixed. The backend lives in `../anp-backend` and has its own `spec.md`.
 
 ## Configuration
 
@@ -27,7 +27,8 @@ There is no lint gate in the build. Check types with `npx tsc -b` (currently fai
 ## Architecture
 
 - **Data layer** (`src/api/axios.ts` → `src/services/postosService.ts` → `src/hooks/*`): axios instance, service functions (`/api/postos/cidades`, `/api/lpc`, `/api/lpc/coordinates`, all using axios `params`), and TanStack Query hooks (only the city autocomplete uses one). Always go through the service, never call axios in components. `QueryClientProvider` is set up in `App.tsx`.
-- **Main screen** (`src/components/MapExample.tsx`, exported as `MyMap`): the single stateful container. It owns postos, filters, selected city, fuel type (persisted in `localStorage` under `combustivel`), sort order, and a list/map `mode` toggle. It passes state/setters down to `SearchInput` (fetches postos and filter options), `Filters`, `RenderPostosList`, and the map (`MapContent`, `MapClick`, `PostoMarker`). `moveMap` uses `mapRef.flyTo`.
+- **Main screen** (`src/components/MapView.tsx`): the single stateful container. It owns postos, filters, selected city, name search, selected station, fuel type (persisted in `localStorage` under `combustivel`), and the "only with price" toggle. `SearchInput` calls the service and hands the whole response back through `onResultado`. The list (`RenderPostosList`) and the markers (`MapContent`) are fed by the same filtered data. Station details (`PostoDetails`) are a non-modal sheet, so the map stays usable.
+- **Formatting**: always use `formatarPreco`, `unidadeDoProduto` and `siglaDoProduto` from `src/helpers/functions.ts`.
 - **Derived data** (`src/helpers/postos.ts`): `getPostosParaMapa` / `getPostosParaLista` apply the bairro/bandeira filters, compute `precoExibicao` for the selected fuel, and sort; they're memoized in `MyMap`. Shared types are in `src/helpers/types.ts`; fuel types and misc helpers in `src/helpers/functions.ts`; brand logos in `src/helpers/logos.ts`.
 
 ## Known rough edges
@@ -39,8 +40,9 @@ See `REVIEW.md` for the full list. Code comments and identifiers are mostly in P
 ## Git workflow
 
 - Write commit messages in English, following Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`), with an optional scope such as `fix(search): ...`.
-- Keep commits small and focused: one logical change per commit, never one big commit. Split unrelated changes (code, tests, docs, config) into separate commits and stage only the files for that change.
+- **Never commit right after implementing.** Finish the phase, run `npm test`, `npm run lint` and `npm run build` here plus `npm test` in `anp-backend` to check nothing broke, then stop and wait for the user to try it. Commit only after they say so: they usually want adjustments first, and committing early means rewriting history.
+- Group commits by related change (e.g. several UI tweaks together). Don't split every tiny edit, such as an icon swap, and don't pack many unrelated features into one commit.
 - Use a short imperative subject line (about 50 characters or fewer). When the change isn't obvious, add a body that says what changed and why.
-- Before every commit, run `npm test` and `npm run lint`, plus `npx tsc -b` when touching types. If they fail because of the change, don't commit: show the error (file and line), then fix it or report it to the user. Pre-existing failures listed in `REVIEW.md` don't block docs-only commits.
+- If a check fails because of the change, show the error (file and line), then fix it or report it.
 - Don't commit `.env` or scratch/test files (throwaway components, sample data) unless asked.
-- Only commit or push when the user asks.
+- Only push when the user asks.
