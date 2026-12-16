@@ -13,6 +13,8 @@ export type Info = {
   lat: number | null;
   lng: number | null;
   precos: Preco[];
+  // metros até o ponto marcado; só vem na busca por perto
+  distancia?: number;
   // calculado no frontend por getPreco, para o combustível escolhido
   precoExibicao?: number | null;
   nome?: string | null;

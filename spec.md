@@ -18,7 +18,7 @@ O **LPC (Levantamento de Preços de Combustíveis)** cobre só parte dos postos.
 | RF6 | Escolher o combustível de preferência e lembrar a escolha entre visitas (`localStorage`). | — |
 | RF7 | Filtrar por bairro e bandeira, usando as opções devolvidas pela API. | `filtros.bairros/bandeiras` |
 | RF8 | Alternar entre todos os postos e só os postos com preço (LPC). | — |
-| RF9 | Buscar postos próximos ao ponto clicado no mapa (raio padrão de 5 km). | `GET /api/lpc/coordinates` |
+| RF9 | Buscar postos perto de um ponto marcado no mapa (botão ou botão direito), com raio de 2, 5 ou 10 km, distância e ordem por distância ou preço. Também a partir da localização atual ("Perto de mim"). | `GET /api/lpc/coordinates` |
 | RF10 | Mostrar a data de coleta do preço e formatar valores em R$. | `precos[].dataColeta`, `precoNumero` |
 
 ## Requisitos não funcionais

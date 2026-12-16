@@ -14,6 +14,7 @@ import {
   formatarCep,
   formatarCnpj,
 } from "@/helpers/functions";
+import { formatarDistancia } from "@/helpers/geo";
 import { cn } from "@/lib/utils";
 import type { Info } from "@/helpers/types";
 import LinhaPreco from "./LinhaPreco";
@@ -99,6 +100,8 @@ export function PostoDetails({ posto, combustivel, onClose }: PostoDetailsProps)
             </SheetTitle>
             <SheetDescription className='text-xs'>
               {posto.distribuidora || "Bandeira não informada"}
+              {posto.distancia != null &&
+                ` · a ${formatarDistancia(posto.distancia)} do ponto`}
             </SheetDescription>
           </div>
         </SheetHeader>

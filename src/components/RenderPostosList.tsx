@@ -4,12 +4,14 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { Button } from "@/components/ui/button";
 import { logoDaBandeira } from "@/helpers/bandeiras";
 import {
   formatarDataBR,
   formatarPreco,
   unidadeDoProduto,
 } from "@/helpers/functions";
+import { formatarDistancia } from "@/helpers/geo";
 import { MapPin, Fuel, X } from "lucide-react";
 import type { Info } from "@/helpers/types";
 
@@ -51,6 +53,8 @@ const CartaoPosto = ({ posto, combustivel, onClick }: CartaoPostoProps) => {
             </h3>
             <p className='truncate text-xs text-muted-foreground'>
               {posto.distribuidora || "Bandeira não informada"}
+              {posto.distancia != null &&
+                ` · ${formatarDistancia(posto.distancia)}`}
             </p>
           </div>
         </div>
@@ -98,6 +102,9 @@ type RenderPostosListProps = {
   busca: string;
   onBusca: (busca: string) => void;
   onSelect: (posto: Info) => void;
+  porDistancia: boolean;
+  // só existe quando há um ponto marcado
+  onPorDistancia?: (porDistancia: boolean) => void;
 };
 
 const RenderPostosList = ({
@@ -106,6 +113,8 @@ const RenderPostosList = ({
   busca,
   onBusca,
   onSelect,
+  porDistancia,
+  onPorDistancia,
 }: RenderPostosListProps) => (
   <div className='flex flex-col flex-1 min-h-0'>
     <InputGroup className='shrink-0'>
@@ -127,7 +136,31 @@ const RenderPostosList = ({
       )}
     </InputGroup>
 
-    <p className='mt-2.5'>Total de Postos: {postos.length}</p>
+    <div className='mt-2.5 flex items-center justify-between gap-2'>
+      <p className='whitespace-nowrap'>
+        {postos.length} {postos.length === 1 ? "posto" : "postos"}
+      </p>
+      {onPorDistancia && (
+        <div className='flex gap-1'>
+          <Button
+            size='sm'
+            variant={porDistancia ? "secondary" : "ghost"}
+            aria-pressed={porDistancia}
+            onClick={() => onPorDistancia(true)}
+          >
+            Mais perto
+          </Button>
+          <Button
+            size='sm'
+            variant={porDistancia ? "ghost" : "secondary"}
+            aria-pressed={!porDistancia}
+            onClick={() => onPorDistancia(false)}
+          >
+            Menor preço
+          </Button>
+        </div>
+      )}
+    </div>
     <div className='no-scrollbar flex-1 overflow-y-auto space-y-3 pb-4 my-4'>
       {postos.map((p) => (
         <CartaoPosto

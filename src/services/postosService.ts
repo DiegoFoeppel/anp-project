@@ -29,7 +29,19 @@ export async function getPostos(
   return res.data;
 }
 
-export async function getPostosPorCoordenadas(lat: number, lng: number) {
-  const res = await api.get("/api/lpc/coordinates", { params: { lat, lng } });
+export type BuscaPertoResponse = {
+  postos: Info[];
+  filtros: Filtros;
+  totalPostos: number;
+};
+
+export async function getPostosPorCoordenadas(
+  lat: number,
+  lng: number,
+  raio: number,
+): Promise<BuscaPertoResponse> {
+  const res = await api.get("/api/lpc/coordinates", {
+    params: { lat, lng, raio },
+  });
   return res.data;
 }

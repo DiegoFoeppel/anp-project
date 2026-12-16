@@ -9,9 +9,13 @@ import {
 } from "@/helpers/postos";
 import type { Cidade, Filtros, Info } from "@/helpers/types";
 import type { BuscaPostosResponse } from "@/services/postosService";
+import { useBuscaPertoMutation } from "@/hooks/useBuscaPertoMutation";
+import { useLocalizacao } from "@/hooks/useLocalizacao";
+import { MARGEM_INUTIL_METROS, type Ponto } from "@/helpers/geo";
+import { BuscaPerto } from "./BuscaPerto";
 import { Filters } from "./Filters";
-import MapClick from "./MapClick";
 import MapContent from "./MapContent";
+import { PontoDeBusca } from "./PontoDeBusca";
 import { PostoDetails } from "./PostoDetails";
 import RenderPostosList from "./RenderPostosList";
 import { SearchInput } from "./SearchInput";
@@ -31,8 +35,15 @@ export function MapView() {
   const [cidade, setCidade] = useState<Cidade | null>(null);
   const [buscaNome, setBuscaNome] = useState("");
   const [selecionado, setSelecionado] = useState<Info | null>(null);
-  // sem controle na tela ainda: a lista sai do menor para o maior preço
-  const ordem = "MENOR_PRECO";
+  // busca por perto: ponto marcado, raio em metros e a ordem da lista
+  const [ponto, setPonto] = useState<Ponto | null>(null);
+  const [raio, setRaio] = useState(5000);
+  const [escolhendo, setEscolhendo] = useState(false);
+  const [porDistancia, setPorDistancia] = useState(true);
+  const buscaPerto = useBuscaPertoMutation();
+  const localizacao = useLocalizacao();
+  const [margem, setMargem] = useState<number | null>(null);
+  const ordem = ponto && porDistancia ? "DISTANCIA" : "MENOR_PRECO";
 
   const [combustivel, setCombustivel] = useState(() => {
     return localStorage.getItem("combustivel") || COMBUSTIVEL_PADRAO;
@@ -70,13 +81,60 @@ export function MapView() {
     });
   };
 
-  const aplicarResultado = (data: BuscaPostosResponse, porCnpj: boolean) => {
-    setPostos(data.postos);
-    setFiltros(data.filtros);
-    setCidade(data.cidade);
+  const mostrarPostos = (novos: Info[], novosFiltros: Filtros) => {
+    setPostos(novos);
+    setFiltros(novosFiltros);
     setMultipleFilters(SEM_FILTROS);
     setBuscaNome("");
     setSelecionado(null);
+  };
+
+  const buscarPerto = (novoPonto: Ponto, novoRaio = raio) => {
+    localizacao.cancelar();
+    setEscolhendo(false);
+    if (novoPonto !== ponto) setMargem(null);
+    setPonto(novoPonto);
+    setRaio(novoRaio);
+    setCidade(null);
+    buscaPerto.mutate(
+      { ponto: novoPonto, raio: novoRaio },
+      { onSuccess: (data) => mostrarPostos(data.postos, data.filtros) },
+    );
+  };
+
+  const pertoDeMim = () => {
+    if (localizacao.localizando) return localizacao.cancelar();
+
+    setEscolhendo(false);
+    localizacao.localizar((minhaPosicao, erroMetros) => {
+      if (erroMetros > MARGEM_INUTIL_METROS) {
+        // leva o mapa à região aproximada e pede o ponto exato
+        if (ponto) limparPonto();
+        setMargem(erroMetros);
+        setEscolhendo(true);
+        moveMap(minhaPosicao.lng, minhaPosicao.lat, 10);
+        return;
+      }
+      buscarPerto(minhaPosicao);
+      setMargem(erroMetros);
+    });
+  };
+
+  const limparPonto = () => {
+    localizacao.cancelar();
+    buscaPerto.reset();
+    setPonto(null);
+    mostrarPostos([], { bairros: [], bandeiras: [] });
+  };
+
+  const aplicarResultado = (data: BuscaPostosResponse, porCnpj: boolean) => {
+    // uma busca nova descarta o ponto (e uma resposta que ainda esteja vindo)
+    localizacao.cancelar();
+    buscaPerto.reset();
+    setPonto(null);
+    setEscolhendo(false);
+    mostrarPostos(data.postos, data.filtros);
+    setCidade(data.cidade);
 
     // busca por CNPJ vai até o posto; busca por cidade, até a cidade
     const posto = data.postos.find((p) => p.lat !== null && p.lng !== null);
@@ -116,12 +174,37 @@ export function MapView() {
 
         <SearchInput onResultado={aplicarResultado} />
 
-        <div className='border-b'></div>
+        <BuscaPerto
+          ponto={ponto}
+          raio={raio}
+          escolhendo={escolhendo}
+          buscando={buscaPerto.isPending}
+          erro={buscaPerto.isError}
+          localizando={localizacao.localizando}
+          erroLocalizacao={localizacao.erro}
+          margem={margem}
+          onPertoDeMim={pertoDeMim}
+          onEscolher={(valor) => {
+            localizacao.cancelar();
+            setMargem(null);
+            setEscolhendo(valor);
+          }}
+          onRaio={(novo) => ponto && novo !== raio && buscarPerto(ponto, novo)}
+          onLimpar={limparPonto}
+        />
+
+        <div className='border-b mb-3'></div>
+
+        {ponto && buscaPerto.isSuccess && postos.length === 0 && (
+          <p className='my-3 text-sm text-muted-foreground'>
+            Nenhum posto nesse raio. Aumente o raio ou arraste o marcador.
+          </p>
+        )}
 
         {postos.length > 0 && (
           <>
             {cidade && (
-              <p className='my-2 flex flex-row items-center gap-2'>
+              <p className='mb-3 flex flex-row items-center gap-2'>
                 <MapPin size={16} />
                 {cidade.nome}, {cidade.uf}
               </p>
@@ -142,6 +225,8 @@ export function MapView() {
               busca={buscaNome}
               onBusca={setBuscaNome}
               onSelect={abrirPosto}
+              porDistancia={porDistancia}
+              onPorDistancia={ponto ? setPorDistancia : undefined}
             />
           </>
         )}
@@ -149,11 +234,18 @@ export function MapView() {
 
       <main className='flex-1 h-full'>
         <Map ref={mapRef} center={[-38.5434, -3.71839]} zoom={11}>
-          <MapClick setPostos={setPostos} />
+          <PontoDeBusca
+            ponto={ponto}
+            raio={raio}
+            escolhendo={escolhendo}
+            onPonto={buscarPerto}
+            onCancelar={() => setEscolhendo(false)}
+          />
 
           <MapContent
             filteredPostos={postosParaMapa}
-            onSelect={setSelecionado}
+            // marcando um ponto, o clique num posto não abre os detalhes
+            onSelect={(posto) => !escolhendo && setSelecionado(posto)}
           />
 
           <MapControls />

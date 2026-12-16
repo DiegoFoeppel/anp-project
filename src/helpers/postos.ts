@@ -91,7 +91,7 @@ export const getPostosParaMapa = (
 };
 
 // 2. Derivação para a Lista
-// ordem: "MENOR_PRECO" (padrão, também para ""), "MAIOR_PRECO" ou "NOME".
+// ordem: "MENOR_PRECO" (padrão, também para ""), "MAIOR_PRECO", "NOME" ou "DISTANCIA".
 // Postos sem preço do combustível ficam sempre no fim.
 export const getPostosParaLista = (
   postos: any[],
@@ -112,6 +112,10 @@ export const getPostosParaLista = (
       return aplicarFiltros(posto, filtros);
     })
     .sort((a, b) => {
+      if (ordem === "DISTANCIA") {
+        return (a.distancia ?? Infinity) - (b.distancia ?? Infinity);
+      }
+
       if (ordem === "NOME") {
         return (a.razaoSocial ?? "").localeCompare(b.razaoSocial ?? "");
       }
