@@ -13,6 +13,7 @@ import {
 } from "@/helpers/functions";
 import { formatarDistancia } from "@/helpers/geo";
 import { MapPin, Fuel, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { Info } from "@/helpers/types";
 
 type CartaoPostoProps = {
@@ -107,6 +108,56 @@ type RenderPostosListProps = {
   onPorDistancia?: (porDistancia: boolean) => void;
 };
 
+// cartões montados de cada vez; mais entram conforme a rolagem chega ao fim
+const BLOCO = 50;
+
+const Cartoes = ({
+  postos,
+  combustivel,
+  onSelect,
+}: Pick<RenderPostosListProps, "postos" | "combustivel" | "onSelect">) => {
+  const lista = useRef<HTMLDivElement>(null);
+  const fim = useRef<HTMLDivElement>(null);
+  const [montados, setMontados] = useState({ de: postos, limite: BLOCO });
+  // lista nova (busca, filtro ou ordem) volta ao primeiro bloco
+  const limite = montados.de === postos ? montados.limite : BLOCO;
+
+  useEffect(() => {
+    lista.current?.scrollTo(0, 0);
+  }, [postos]);
+
+  useEffect(() => {
+    if (!fim.current || limite >= postos.length) return;
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (entrada.isIntersecting) {
+          setMontados({ de: postos, limite: limite + BLOCO });
+        }
+      },
+      { root: lista.current, rootMargin: "600px" },
+    );
+    observador.observe(fim.current);
+    return () => observador.disconnect();
+  }, [postos, limite]);
+
+  return (
+    <div
+      ref={lista}
+      className='no-scrollbar flex-1 overflow-y-auto space-y-3 pb-4 my-4'
+    >
+      {postos.slice(0, limite).map((p) => (
+        <CartaoPosto
+          key={p.codigoSimp}
+          posto={p}
+          combustivel={combustivel}
+          onClick={onSelect}
+        />
+      ))}
+      <div ref={fim} />
+    </div>
+  );
+};
+
 const RenderPostosList = ({
   postos,
   combustivel,
@@ -161,16 +212,7 @@ const RenderPostosList = ({
         </div>
       )}
     </div>
-    <div className='no-scrollbar flex-1 overflow-y-auto space-y-3 pb-4 my-4'>
-      {postos.map((p) => (
-        <CartaoPosto
-          key={p.codigoSimp}
-          posto={p}
-          combustivel={combustivel}
-          onClick={onSelect}
-        />
-      ))}
-    </div>
+    <Cartoes postos={postos} combustivel={combustivel} onSelect={onSelect} />
   </div>
 );
 
