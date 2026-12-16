@@ -72,7 +72,7 @@ function MapClick({
       </MarkerPopup>
 
       <MarkerTooltip>
-        Clique no marker para pesquisar postos próximos
+        Clique no marcador para pesquisar postos próximos
       </MarkerTooltip>
     </MapMarker>
   );
