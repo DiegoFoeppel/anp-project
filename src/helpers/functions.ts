@@ -21,6 +21,26 @@ export function formatarDataBR(
   return new Intl.DateTimeFormat("pt-BR").format(data);
 }
 
+export const formatarPreco = (valor: number) =>
+  valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+// a API não manda a unidade: GNV é vendido por m³ e GLP por botijão
+export const unidadeDoProduto = (produto: string) =>
+  produto === "GNV" ? "/m³" : produto === "GLP" ? "/13 kg" : "/L";
+
+const SIGLAS: Record<string, string> = {
+  "GASOLINA COMUM": "GC",
+  "GASOLINA ADITIVADA": "GA",
+  ETANOL: "ET",
+  "DIESEL S10": "S10",
+  "DIESEL S500": "S500",
+  GNV: "GNV",
+  GLP: "GLP",
+};
+
+export const siglaDoProduto = (produto: string) =>
+  SIGLAS[produto] ?? produto.slice(0, 3);
+
 export const colors: Record<string, string> = {
   ETANOL: "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
   "DIESEL S10":
@@ -31,6 +51,7 @@ export const colors: Record<string, string> = {
   "GASOLINA ADITIVADA":
     "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
   GNV: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
+  GLP: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
 };
 
 // usado na primeira visita, para a lista já abrir com preços

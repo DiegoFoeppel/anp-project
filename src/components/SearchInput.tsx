@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useState } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
-import { getPostos } from "@/services/postosService";
+import { getPostos, type BuscaPostosResponse } from "@/services/postosService";
 import { detectarTipoBusca } from "@/helpers/functions";
 
 import {
@@ -13,32 +13,15 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import type {
-  Cidade,
-  CidadeOption,
-  Filtros,
-  Info,
-  Props,
-} from "@/helpers/types";
+import type { CidadeOption, Props } from "@/helpers/types";
 import { useCitiesQuery } from "@/hooks/useCitiesQuery";
 
 type SearchInputProps = {
-  setPostos: Dispatch<SetStateAction<Info[]>>;
-  setFiltros: Dispatch<SetStateAction<Filtros>>;
-  setCidade: Dispatch<SetStateAction<Cidade | null>>;
-  moveMap: (lng: number, lat: number, zoom?: number) => void;
-  query: string;
-  setQuery: Dispatch<SetStateAction<string>>;
+  onResultado: (data: BuscaPostosResponse, porCnpj: boolean) => void;
 };
 
-export function SearchInput({
-  setPostos,
-  setFiltros,
-  setCidade,
-  moveMap,
-  query,
-  setQuery,
-}: SearchInputProps) {
+export function SearchInput({ onResultado }: SearchInputProps) {
+  const [query, setQuery] = useState("");
   const debouncedSearchTerm = useDebounce(query, 500);
   const tipo = detectarTipoBusca(query);
   const [open, setOpen] = useState(false);
@@ -51,7 +34,9 @@ export function SearchInput({
     isError: erroCidades,
   } = useCitiesQuery(debouncedSearchTerm);
 
-  const opcoes: CidadeOption[] = cidades.map(
+  // com menos de 2 letras não mostra sugestões antigas
+  const poucasLetras = query.trim().length < 2;
+  const opcoes: CidadeOption[] = (poucasLetras ? [] : cidades).map(
     (c: { municipio: string; uf: string }) => ({
       municipio: c.municipio,
       uf: c.uf,
@@ -61,24 +46,20 @@ export function SearchInput({
   );
 
   const onSubmit = async ({ municipio, uf, cnpj }: Props) => {
+    setOpen(false);
     setLoadingBusca(true);
     setErro(null);
 
     try {
       const data = await getPostos(cnpj ? { cnpj } : { municipio, uf });
 
-      setPostos(data.postos);
-      setFiltros(data.filtros);
-      setCidade(data.cidade);
-
-      // a API devolve cidade: null quando não consegue localizar o município
-      const alvo = [data.cidade, ...data.postos].find(
-        (p) => p && p.lat !== null && p.lng !== null,
-      );
-      if (alvo && alvo.lat !== null && alvo.lng !== null) {
-        moveMap(alvo.lng, alvo.lat);
+      // sem resultado, mantém o que já estava na tela e avisa
+      if (data.postos.length === 0) {
+        setErro("Nenhum posto encontrado.");
+        return;
       }
 
+      onResultado(data, Boolean(cnpj));
       setQuery("");
     } catch {
       setErro("Não foi possível carregar os postos. Tente novamente.");
@@ -88,7 +69,6 @@ export function SearchInput({
   };
 
   const handleSelect = (opcao: CidadeOption) => {
-    setOpen(false);
     onSubmit({ municipio: opcao.municipio, uf: opcao.uf });
   };
 
@@ -109,11 +89,16 @@ export function SearchInput({
           {erro}
         </p>
       )}
-      <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        title='Pesquisar postos'
+        description='Busque por cidade ou CNPJ'
+      >
         {/* quem filtra é o servidor; o filtro do cmdk descartaria "são" x "SAO" */}
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder='Digite o nome de uma cidade...'
+            placeholder='Digite uma cidade ou um CNPJ...'
             value={query}
             onValueChange={(value) => setQuery(value)}
           />
@@ -121,7 +106,9 @@ export function SearchInput({
             {tipo === "texto" && (
               <>
                 <CommandEmpty>
-                  {erroCidades
+                  {poucasLetras
+                    ? "Digite pelo menos 2 letras."
+                    : erroCidades
                     ? "Não foi possível buscar as cidades."
                     : carregandoCidades
                       ? "Buscando cidades..."
@@ -161,32 +148,4 @@ export function SearchInput({
       </CommandDialog>
     </div>
   );
-}
-
-{
-  /* <Label htmlFor='sheet-demo-name'>Municipio</Label> */
-}
-{
-  /* <Input
-        id='sheet-demo-name'
-        placeholder='Pesquise pela Cidade ou pelo CPNJ'
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      /> */
-}
-
-{
-  /* <p>{query}</p>
-      <p>{selectedCity?.municipio}</p> */
-}
-
-{
-  /* <Button
-        type='submit'
-        onClick={onSubmit}
-        className='w-full my-2'
-        disabled={!selectedCity}
-      >
-        Pesquisar
-      </Button> */
 }

@@ -31,7 +31,7 @@ type SelectProps = {
   onSelect: (valor: string) => void;
 };
 
-export function SelectInvalid({ data, nome, onSelect, value }: SelectProps) {
+export function SelectSimples({ data, nome, onSelect, value }: SelectProps) {
   return (
     <Field className='w-full mb-2 p-0'>
       <FieldLabel>{nome}</FieldLabel>
@@ -63,7 +63,8 @@ export function SelectCombo({ data, nome, onSelect, value }: SelectProps) {
     <>
       <Combobox
         items={data}
-        value={value}
+        // null = nada escolhido, para o X de limpar não aparecer à toa
+        value={value || null}
         onValueChange={(currentValue) => {
           onSelect(currentValue ?? "");
         }}

@@ -1,46 +1,35 @@
-import { useState } from "react";
 import { MapMarker, MarkerContent, MarkerTooltip, useMap } from "./ui/map";
 import BandeiraIcon from "./BandeiraIcon";
-import { PostoDetails } from "./PostoDetails";
+import { formatarPreco } from "@/helpers/functions";
 import type { Info } from "@/helpers/types";
 
 type MapContentProps = {
   filteredPostos: Info[];
+  onSelect: (posto: Info) => void;
 };
 
-const MapContent = ({ filteredPostos }: MapContentProps) => {
+const MapContent = ({ filteredPostos, onSelect }: MapContentProps) => {
   const { isLoaded } = useMap();
-
-  const [selectedPosto, setSelectedPosto] = useState<Info | null>(null);
-  const [open, setOpen] = useState(false);
 
   if (!isLoaded) return null;
 
-  const handleClick = (posto: Info) => {
-    setSelectedPosto(posto);
-    setOpen(true);
-  };
-
   return (
     <>
-      <PostoDetails
-        open={open}
-        onOpenChange={() => setOpen((prev) => !prev)}
-        posto={selectedPosto}
-      />
       {filteredPostos.map((posto) =>
         posto.lat === null || posto.lng === null ? null : (
           <MapMarker
             key={posto.codigoSimp}
             longitude={posto.lng}
             latitude={posto.lat}
-            onClick={() => handleClick(posto)}
+            onClick={() => onSelect(posto)}
           >
             <MarkerContent className=''>
-              <div className='flex flex-row items-center gap-1 rounded-full bg-white p-1 text-[11px] font-semibold text-black shadow-md dark:bg-black dark:text-white border'>
+              <div className='flex flex-row items-center gap-1 whitespace-nowrap rounded-full bg-white p-1 text-[11px] font-semibold text-black shadow-md dark:bg-black dark:text-white border'>
                 <BandeiraIcon distribuidora={posto.distribuidora} />
-                {posto.precoExibicao && (
-                  <span className=''>{posto.precoExibicao}</span>
+                {typeof posto.precoExibicao === "number" && (
+                  <span className='pr-0.5'>
+                    {formatarPreco(posto.precoExibicao)}
+                  </span>
                 )}
               </div>
             </MarkerContent>

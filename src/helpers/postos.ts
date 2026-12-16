@@ -26,6 +26,16 @@ export const aplicarFiltros = (
   });
 };
 
+// busca por nome na barra lateral; vale para a lista e para o mapa
+export const filtrarPorNome = <T extends { razaoSocial?: string | null }>(
+  postos: T[],
+  busca: string,
+): T[] => {
+  const termo = busca.trim().toLowerCase();
+  if (!termo) return postos;
+  return postos.filter((p) => (p.razaoSocial ?? "").toLowerCase().includes(termo));
+};
+
 // A API manda `preco` como texto com vírgula ("7,29") e `precoNumero` já convertido.
 // Aceita também número puro. Devolve null quando não há valor válido.
 export const precoComoNumero = (p: {
