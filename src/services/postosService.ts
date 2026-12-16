@@ -17,7 +17,8 @@ export async function getCities(city: string) {
   const res = await api.get("/api/postos/cidades", {
     params: { cidade: city },
   });
-  return res.data.cidades;
+  // com menos de 2 letras a API devolve [] no lugar de { cidades }
+  return res.data.cidades ?? [];
 }
 
 // `params` cuida do encode (acentos, espaços), então não montamos query string na mão.

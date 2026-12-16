@@ -5,8 +5,8 @@ export function useCitiesQuery(debouncedSearchTerm: string) {
   return useQuery({
     queryKey: ["searchCities", debouncedSearchTerm],
     queryFn: () => getCities(debouncedSearchTerm),
-    // Prevents query from running if the input is completely empty
-    enabled: debouncedSearchTerm.length > 0,
+    // a API só busca a partir de 2 letras
+    enabled: debouncedSearchTerm.length >= 2,
     // Keeps previous results on screen while loading new ones for a smoother UX
     placeholderData: (previousData) => previousData,
   });
