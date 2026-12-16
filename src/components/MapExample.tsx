@@ -7,7 +7,7 @@ import { useMemo, useRef, useState } from "react";
 import MapContent from "./MapContent";
 import { SelectInvalid } from "./Select";
 import MapClick from "./MapClick";
-import { tiposCombustiveis } from "@/helpers/functions";
+import { COMBUSTIVEL_PADRAO, tiposCombustiveis } from "@/helpers/functions";
 import { type Cidade } from "../helpers/types";
 import { getPostosParaLista, getPostosParaMapa } from "@/helpers/postos";
 import { MapPin } from "lucide-react";
@@ -25,7 +25,7 @@ export function MyMap() {
   const ordem = "MENOR_PRECO";
 
   const [combustivel, setCombustivel] = useState(() => {
-    return localStorage.getItem("combustivel") ?? "";
+    return localStorage.getItem("combustivel") || COMBUSTIVEL_PADRAO;
   });
 
   const [multipleFilters, setMultipleFilters] = useState({

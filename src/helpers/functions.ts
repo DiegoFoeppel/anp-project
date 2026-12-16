@@ -33,6 +33,9 @@ export const colors: Record<string, string> = {
   GNV: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
 };
 
+// usado na primeira visita, para a lista já abrir com preços
+export const COMBUSTIVEL_PADRAO = "GASOLINA COMUM";
+
 export const tiposCombustiveis = [
   "GASOLINA COMUM",
   "DIESEL S500",

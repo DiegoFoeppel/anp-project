@@ -110,7 +110,8 @@ export function SearchInput({
         </p>
       )}
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <Command>
+        {/* quem filtra é o servidor; o filtro do cmdk descartaria "são" x "SAO" */}
+        <Command shouldFilter={false}>
           <CommandInput
             placeholder='Digite o nome de uma cidade...'
             value={query}
@@ -126,8 +127,10 @@ export function SearchInput({
                       ? "Buscando cidades..."
                       : "Nenhuma cidade encontrada."}
                 </CommandEmpty>
-                <CommandGroup heading='Cidades'>
-                  {opcoes.map((opcao) => (
+                {/* sem o filtro do cmdk, um grupo vazio ainda mostraria o título */}
+                {opcoes.length > 0 && (
+                  <CommandGroup heading='Cidades'>
+                    {opcoes.map((opcao) => (
                       <CommandItem
                         key={opcao.value}
                         value={opcao.value}
@@ -136,7 +139,8 @@ export function SearchInput({
                         {opcao.label}
                       </CommandItem>
                     ))}
-                </CommandGroup>
+                  </CommandGroup>
+                )}
               </>
             )}
 
