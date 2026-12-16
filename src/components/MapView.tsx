@@ -14,7 +14,7 @@ import { useLocalizacao } from "@/hooks/useLocalizacao";
 import { MARGEM_INUTIL_METROS, type Ponto } from "@/helpers/geo";
 import { BuscaPerto } from "./BuscaPerto";
 import { Filters } from "./Filters";
-import MapContent from "./MapContent";
+import CamadaPostos from "./CamadaPostos";
 import { PontoDeBusca } from "./PontoDeBusca";
 import { PostoDetails } from "./PostoDetails";
 import RenderPostosList from "./RenderPostosList";
@@ -242,10 +242,10 @@ export function MapView() {
             onCancelar={() => setEscolhendo(false)}
           />
 
-          <MapContent
-            filteredPostos={postosParaMapa}
-            // marcando um ponto, o clique num posto não abre os detalhes
-            onSelect={(posto) => !escolhendo && setSelecionado(posto)}
+          <CamadaPostos
+            postos={postosParaMapa}
+            onSelect={setSelecionado}
+            bloqueado={escolhendo}
           />
 
           <MapControls />
