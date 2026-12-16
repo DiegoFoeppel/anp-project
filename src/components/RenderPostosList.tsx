@@ -1,11 +1,16 @@
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { logoDaBandeira } from "@/helpers/bandeiras";
 import {
   formatarDataBR,
   formatarPreco,
   unidadeDoProduto,
 } from "@/helpers/functions";
-import { MapPin, Fuel } from "lucide-react";
+import { MapPin, Fuel, X } from "lucide-react";
 import type { Info } from "@/helpers/types";
 
 type CartaoPostoProps = {
@@ -103,11 +108,24 @@ const RenderPostosList = ({
   onSelect,
 }: RenderPostosListProps) => (
   <div className='flex flex-col flex-1 min-h-0'>
-    <Input
-      value={busca}
-      onChange={(e) => onBusca(e.target.value)}
-      placeholder='Digite o nome do posto'
-    />
+    <InputGroup className='shrink-0'>
+      <InputGroupInput
+        value={busca}
+        onChange={(e) => onBusca(e.target.value)}
+        placeholder='Digite o nome do posto'
+      />
+      {busca && (
+        <InputGroupAddon align='inline-end'>
+          <InputGroupButton
+            size='icon-xs'
+            aria-label='Limpar busca'
+            onClick={() => onBusca("")}
+          >
+            <X />
+          </InputGroupButton>
+        </InputGroupAddon>
+      )}
+    </InputGroup>
 
     <p className='mt-2.5'>Total de Postos: {postos.length}</p>
     <div className='no-scrollbar flex-1 overflow-y-auto space-y-3 pb-4 my-4'>
