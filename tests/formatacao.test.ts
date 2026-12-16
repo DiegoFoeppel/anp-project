@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  diasDesde,
   formatarCep,
   formatarCnpj,
   formatarPreco,
-  idadeDoPreco,
   siglaDoProduto,
   tiposCombustiveis,
   unidadeDoProduto,
@@ -33,15 +31,6 @@ describe("dados do posto", () => {
   it("pontua CNPJ e CEP", () => {
     expect(formatarCnpj("00000000000191")).toBe("00.000.000/0001-91");
     expect(formatarCep("01310100")).toBe("01310-100");
-  });
-
-  it("descreve a idade do preço", () => {
-    const hoje = new Date("2026-12-16T12:00:00");
-    expect(diasDesde("2026-12-15", hoje)).toBe(1);
-    expect(diasDesde("ontem", hoje)).toBeNull();
-    expect(idadeDoPreco(1)).toBe("ontem");
-    expect(idadeDoPreco(20)).toBe("há 20 dias");
-    expect(idadeDoPreco(93)).toBe("há 3 meses");
   });
 });
 

@@ -11,73 +11,19 @@ import {
 } from "@/components/ui/sheet";
 import { logoDaBandeira } from "@/helpers/bandeiras";
 import {
-  diasDesde,
   formatarCep,
   formatarCnpj,
-  formatarDataBR,
-  formatarPreco,
-  idadeDoPreco,
-  unidadeDoProduto,
 } from "@/helpers/functions";
-import { precoComoNumero } from "@/helpers/postos";
 import { cn } from "@/lib/utils";
-import type { Info, Preco } from "@/helpers/types";
+import type { Info } from "@/helpers/types";
 import LinhaPreco from "./LinhaPreco";
 
-// preço mais velho que isso ganha destaque de atenção
-const DIAS_PARA_DESATUALIZAR = 14;
+const TITULO = "text-sm font-medium text-foreground";
 
 type PostoDetailsProps = {
   posto: Info | null;
   combustivel: string;
   onClose: () => void;
-};
-
-const PrecoEmDestaque = ({
-  combustivel,
-  item,
-}: {
-  combustivel: string;
-  item: Preco | undefined;
-}) => {
-  const valor = item ? precoComoNumero(item) : null;
-  const dias = item?.dataColeta ? diasDesde(item.dataColeta) : null;
-
-  return (
-    <section className='rounded-xl border bg-card p-4'>
-      <h3 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-        {combustivel}
-      </h3>
-
-      {valor === null ? (
-        <p className='mt-1 text-muted-foreground'>
-          Sem preço no levantamento da ANP.
-        </p>
-      ) : (
-        <>
-          <p className='mt-1 text-3xl font-bold tabular-nums text-foreground'>
-            {formatarPreco(valor)}
-            <span className='text-sm font-normal text-muted-foreground'>
-              {" "}
-              {unidadeDoProduto(combustivel)}
-            </span>
-          </p>
-          {dias !== null && (
-            <p
-              className={cn(
-                "mt-1 text-xs",
-                dias > DIAS_PARA_DESATUALIZAR
-                  ? "text-destructive"
-                  : "text-muted-foreground",
-              )}
-            >
-              Coletado em {formatarDataBR(item?.dataColeta)}, {idadeDoPreco(dias)}
-            </p>
-          )}
-        </>
-      )}
-    </section>
-  );
 };
 
 const BotaoCopiar = ({ texto, rotulo }: { texto: string; rotulo: string }) => {
@@ -129,7 +75,12 @@ export function PostoDetails({ posto, combustivel, onClose }: PostoDetailsProps)
       modal={false}
       disablePointerDismissal
     >
-      <SheetContent showOverlay={false} className='gap-0'>
+      {/* sem foco automático: o primeiro botão apareceria contornado ao abrir */}
+      <SheetContent
+        showOverlay={false}
+        initialFocus={false}
+        className='gap-0'
+      >
         <SheetHeader className='flex-row items-center gap-3 border-b pr-12'>
           {logo ? (
             <img
@@ -153,23 +104,22 @@ export function PostoDetails({ posto, combustivel, onClose }: PostoDetailsProps)
         </SheetHeader>
 
         <div className='flex flex-1 flex-col gap-5 overflow-y-auto p-4'>
-          <PrecoEmDestaque combustivel={combustivel} item={escolhido} />
-
-          {outros.length > 0 && (
-            <section>
-              <h3 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-                Outros combustíveis
-              </h3>
-              {outros.map((preco) => (
-                <LinhaPreco item={preco} key={preco.produto} />
-              ))}
-            </section>
-          )}
+          <section>
+            <h3 className={TITULO}>Preços</h3>
+            {escolhido ? (
+              <LinhaPreco item={escolhido} />
+            ) : (
+              <p className='text-xs text-muted-foreground'>
+                Sem preço de {combustivel} no levantamento da ANP.
+              </p>
+            )}
+            {outros.map((preco) => (
+              <LinhaPreco item={preco} key={preco.produto} />
+            ))}
+          </section>
 
           <section className='flex flex-col gap-2'>
-            <h3 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-              Localização
-            </h3>
+            <h3 className={TITULO}>Localização</h3>
             <div className='flex items-start gap-2'>
               <MapPin className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
               <div className='min-w-0 flex-1'>

@@ -48,20 +48,6 @@ export const formatarCnpj = (cnpj: string) =>
 export const formatarCep = (cep: string) =>
   cep.replace(/^(\d{5})(\d{3})$/, "$1-$2");
 
-// dias entre a data "AAAA-MM-DD" e hoje; null se a data for inválida
-export const diasDesde = (dataIso: string, hoje = new Date()) => {
-  const data = new Date(`${dataIso.slice(0, 10)}T00:00:00`);
-  if (isNaN(data.getTime())) return null;
-  return Math.floor((hoje.getTime() - data.getTime()) / 86_400_000);
-};
-
-export const idadeDoPreco = (dias: number) => {
-  if (dias <= 0) return "hoje";
-  if (dias === 1) return "ontem";
-  if (dias < 60) return `há ${dias} dias`;
-  return `há ${Math.floor(dias / 30)} meses`;
-};
-
 export const colors: Record<string, string> = {
   ETANOL: "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
   "DIESEL S10":
