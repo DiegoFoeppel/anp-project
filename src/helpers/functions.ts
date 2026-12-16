@@ -41,6 +41,27 @@ const SIGLAS: Record<string, string> = {
 export const siglaDoProduto = (produto: string) =>
   SIGLAS[produto] ?? produto.slice(0, 3);
 
+// "00000000000191" -> "00.000.000/0001-91"
+export const formatarCnpj = (cnpj: string) =>
+  cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+
+export const formatarCep = (cep: string) =>
+  cep.replace(/^(\d{5})(\d{3})$/, "$1-$2");
+
+// dias entre a data "AAAA-MM-DD" e hoje; null se a data for inválida
+export const diasDesde = (dataIso: string, hoje = new Date()) => {
+  const data = new Date(`${dataIso.slice(0, 10)}T00:00:00`);
+  if (isNaN(data.getTime())) return null;
+  return Math.floor((hoje.getTime() - data.getTime()) / 86_400_000);
+};
+
+export const idadeDoPreco = (dias: number) => {
+  if (dias <= 0) return "hoje";
+  if (dias === 1) return "ontem";
+  if (dias < 60) return `há ${dias} dias`;
+  return `há ${Math.floor(dias / 30)} meses`;
+};
+
 export const colors: Record<string, string> = {
   ETANOL: "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
   "DIESEL S10":

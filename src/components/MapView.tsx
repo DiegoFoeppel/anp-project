@@ -160,7 +160,12 @@ export function MapView() {
         </Map>
       </main>
 
-      <PostoDetails posto={selecionado} onClose={() => setSelecionado(null)} />
+      <PostoDetails
+        key={selecionado?.codigoSimp}
+        posto={selecionado}
+        combustivel={combustivel}
+        onClose={() => setSelecionado(null)}
+      />
     </div>
   );
 }
