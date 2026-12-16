@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "mapcn": {
+      "commit": "b1a4e82677b9ae84ae07a87a86a24b90ae3ef181",
+      "computedHash": "25e010f941f022c9504ea0b3d648257c5d19ce2c395fba29c5815f193f799125",
+      "skillPath": "skills/mapcn/SKILL.md",
+      "source": "AnmolSaini16/mapcn",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "e6e247e855b0a72d056db5645541a39399ddf6da",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
