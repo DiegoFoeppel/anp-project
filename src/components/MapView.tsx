@@ -12,6 +12,7 @@ import type { BuscaPostosResponse } from "@/services/postosService";
 import { useBuscaPertoMutation } from "@/hooks/useBuscaPertoMutation";
 import { useLocalizacao } from "@/hooks/useLocalizacao";
 import { MARGEM_INUTIL_METROS, type Ponto } from "@/helpers/geo";
+import { AvisoInicial } from "./AvisoInicial";
 import { BuscaPerto } from "./BuscaPerto";
 import { Filters } from "./Filters";
 import CamadaPostos from "./CamadaPostos";
@@ -200,6 +201,9 @@ export function MapView() {
             Nenhum posto nesse raio. Aumente o raio ou arraste o marcador.
           </p>
         )}
+
+        {/* com um ponto marcado, quem avisa é a mensagem de raio vazio */}
+        {postos.length === 0 && !ponto && <AvisoInicial />}
 
         {postos.length > 0 && (
           <>
