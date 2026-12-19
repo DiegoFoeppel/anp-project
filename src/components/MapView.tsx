@@ -21,7 +21,11 @@ import type { BuscaPostosResponse } from "@/services/postosService";
 import { useLocalizacao } from "@/hooks/useLocalizacao";
 import { usePostosQuery } from "@/hooks/usePostosQuery";
 import { useUrl } from "@/hooks/useUrl";
-import { MARGEM_INUTIL_METROS, type Ponto } from "@/helpers/geo";
+import {
+  limitesDosPostos,
+  MARGEM_INUTIL_METROS,
+  type Ponto,
+} from "@/helpers/geo";
 import { AvisoInicial } from "./AvisoInicial";
 import { BuscaPerto } from "./BuscaPerto";
 import { Filters } from "./Filters";
@@ -138,6 +142,19 @@ export function MapView() {
     const aberto = data.postos.find((p) => p.codigoSimp === url.posto);
     const primeiro = data.postos.find((p) => p.lat !== null && p.lng !== null);
     const porCnpj = alvoDaBusca.tipo === "cnpj";
+    // cidade: enquadra até onde há postos, em vez de um zoom fixo no centro
+    const limites = !aberto && !porCnpj && limitesDosPostos(data.postos);
+    if (limites) {
+      mapRef.current?.fitBounds(limites, {
+        padding: 48,
+        maxZoom: 14,
+        pitch: 0,
+        bearing: 0,
+        duration: 3000,
+        essential: true,
+      });
+      return;
+    }
     const alvo = aberto ?? (porCnpj ? primeiro : (data.cidade ?? primeiro));
     if (alvo && alvo.lat !== null && alvo.lng !== null) {
       const zoom = aberto ? 15 : porCnpj ? 16 : 12;

@@ -3,6 +3,7 @@ import {
   circulo,
   formatarDistancia,
   limitesDoRaio,
+  limitesDosPostos,
   mensagemDeLocalizacao,
 } from "../src/helpers/geo";
 import { getPostosParaLista } from "../src/helpers/postos";
@@ -55,5 +56,31 @@ describe("busca por perto", () => {
     ];
     const lista = getPostosParaLista(postos, "ETANOL", {}, "DISTANCIA", false);
     expect(lista.map((p) => p.distancia)).toEqual([100, 900]);
+  });
+});
+
+describe("limitesDosPostos", () => {
+  const posto = (lat: number | null, lng: number | null) => ({ lat, lng });
+  const cidade = [
+    posto(-3.7, -38.6),
+    posto(-3.72, -38.55),
+    posto(-3.75, -38.52),
+    posto(-3.8, -38.48),
+  ];
+
+  it("enquadra todos os postos da cidade", () => {
+    expect(limitesDosPostos(cidade)).toEqual([
+      [-38.6, -3.8],
+      [-38.48, -3.7],
+    ]);
+  });
+
+  it("ignora coordenada muito longe e posto sem localização", () => {
+    const comErro = [...cidade, posto(-23.5, -46.6), posto(null, null)];
+    expect(limitesDosPostos(comErro)).toEqual(limitesDosPostos(cidade));
+  });
+
+  it("devolve null com menos de dois pontos", () => {
+    expect(limitesDosPostos([posto(-3.7, -38.5), posto(null, null)])).toBeNull();
   });
 });
