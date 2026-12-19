@@ -4,9 +4,11 @@ import { useMap } from "./ui/map";
 import { AGRUPAR_ACIMA_DE, postosParaGeoJSON } from "@/helpers/camada";
 import { carregarLogos, desenharMarcador, type Logos } from "@/helpers/marcador";
 import type { Info } from "@/helpers/types";
+import type { Faixas } from "@/helpers/postos";
 
 type CamadaPostosProps = {
   postos: Info[];
+  faixas: Faixas | null;
   onSelect: (posto: Info) => void;
   // escolhendo um ponto no mapa: cliques não abrem posto nem grupo
   bloqueado: boolean;
@@ -23,7 +25,12 @@ const VAZIO: GeoJSON.FeatureCollection = {
 };
 
 // Postos desenhados pelo próprio MapLibre (um canvas), e não um elemento por posto.
-const CamadaPostos = ({ postos, onSelect, bloqueado }: CamadaPostosProps) => {
+const CamadaPostos = ({
+  postos,
+  faixas,
+  onSelect,
+  bloqueado,
+}: CamadaPostosProps) => {
   const { map, isLoaded, resolvedTheme } = useMap();
   const [logos, setLogos] = useState<Logos | null>(null);
   const agrupar = postos.length > AGRUPAR_ACIMA_DE;
@@ -175,14 +182,14 @@ const CamadaPostos = ({ postos, onSelect, bloqueado }: CamadaPostosProps) => {
     const fonte = map.getSource(FONTE) as MapLibreGL.GeoJSONSource | undefined;
     if (!fonte) return;
 
-    const dados = postosParaGeoJSON(postos, resolvedTheme);
+    const dados = postosParaGeoJSON(postos, resolvedTheme, faixas);
     const escala = window.devicePixelRatio || 1;
     for (const { properties } of dados.features) {
-      const { icone, marca, preco } = properties;
+      const { icone, marca, preco, faixa } = properties;
       if (map.hasImage(icone)) continue;
       map.addImage(
         icone,
-        desenharMarcador(logos[marca], preco, resolvedTheme, escala),
+        desenharMarcador(logos[marca], preco, resolvedTheme, escala, faixa),
         { pixelRatio: escala },
       );
     }
@@ -190,7 +197,7 @@ const CamadaPostos = ({ postos, onSelect, bloqueado }: CamadaPostosProps) => {
 
     // os postos ficam acima do círculo do raio
     for (const camada of CAMADAS) map.moveLayer(camada);
-  }, [map, isLoaded, logos, postos, agrupar, resolvedTheme]);
+  }, [map, isLoaded, logos, postos, faixas, agrupar, resolvedTheme]);
 
   return null;
 };

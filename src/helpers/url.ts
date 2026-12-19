@@ -1,4 +1,5 @@
 import { tiposCombustiveis } from "./functions";
+import { FAIXAS_DE_FILTRO, type FaixaDeFiltro } from "./postos";
 
 // O que está na tela mora na URL: dá para recarregar, voltar e compartilhar.
 
@@ -16,6 +17,7 @@ export type EstadoUrl = {
   bairro: string;
   bandeira: string;
   soComPreco: boolean;
+  faixa: FaixaDeFiltro | null;
   // null = padrão: distância na busca por perto, menor preço nas outras
   ordem: Ordem | null;
   // codigoSimp do posto com o painel aberto
@@ -65,6 +67,7 @@ export const lerUrl = (texto: string): EstadoUrl => {
     bairro: p.get("bairro") ?? "",
     bandeira: p.get("bandeira") ?? "",
     soComPreco: p.get("precos") === "1",
+    faixa: FAIXAS_DE_FILTRO.find((x) => x === p.get("faixa")) ?? null,
     ordem: ORDENS.find((o) => o === p.get("ordem")) ?? null,
     posto: p.get("posto"),
   };
@@ -89,6 +92,7 @@ export const escreverUrl = (estado: EstadoUrl) => {
   if (estado.bairro) p.set("bairro", estado.bairro);
   if (estado.bandeira) p.set("bandeira", estado.bandeira);
   if (estado.soComPreco) p.set("precos", "1");
+  if (estado.faixa) p.set("faixa", estado.faixa);
   if (estado.ordem) p.set("ordem", estado.ordem);
   if (estado.posto) p.set("posto", estado.posto);
 

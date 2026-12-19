@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-MapANP: a React 19 + TypeScript + Vite frontend that shows Brazilian gas stations (ANP/LPC fuel price data) on a MapLibre map with a sidebar for searching by city or CNPJ, filtering, and sorting by fuel price. UI text and domain terms are in Portuguese (posto = station, combustível = fuel, bandeira = brand, municipio = city).
+PostosBR: a React 19 + TypeScript + Vite frontend that shows Brazilian gas stations (ANP/LPC fuel price data) on a MapLibre map with a sidebar for searching by city or CNPJ, filtering, and sorting by fuel price. UI text and domain terms are in Portuguese (posto = station, combustível = fuel, bandeira = brand, municipio = city).
 
 ## Commands
 

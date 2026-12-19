@@ -17,6 +17,8 @@ export type Info = {
   distancia?: number;
   // calculado no frontend por getPreco, para o combustível escolhido
   precoExibicao?: number | null;
+  // preço muito atrás da coleta mais nova: não entra em cor nem em média
+  precoAntigo?: boolean;
   nome?: string | null;
   dataColeta?: string | null;
 };

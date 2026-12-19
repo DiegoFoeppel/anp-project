@@ -17,6 +17,7 @@ describe("estado na URL", () => {
       bairro: "JARDIM SANTA FE",
       bandeira: "IPIRANGA",
       soComPreco: true,
+      faixa: "barato" as const,
       posto: "123",
       ordem: "maior" as const,
     };

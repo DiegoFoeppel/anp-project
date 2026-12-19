@@ -2,9 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   aplicarFiltros,
   coletaMaisRecente,
+  etanolOuGasolina,
+  faixaDoPreco,
+  faixasDePreco,
+  filtrarPorFaixa,
+  resumoDePrecos,
   getPostosParaLista,
   getPostosParaMapa,
   idadeDaColeta,
+  precosExibidos,
 } from "../src/helpers/postos";
 
 const base = {
@@ -165,5 +171,78 @@ describe("data da coleta", () => {
     expect(idadeDaColeta("2026-09-14", "2026-09-20")).toBe("");
     expect(idadeDaColeta("2026-09-14", "2026-10-14")).toBe("há 30 dias");
     expect(idadeDaColeta("2026-09-14", "2026-12-18")).toBe("há 3 meses");
+  });
+});
+
+describe("comparação de preços", () => {
+  it("separa o quarto mais barato e o mais caro", () => {
+    const faixas = faixasDePreco([5, 5.2, 5.4, 5.6, 5.8]);
+    expect(faixas).toEqual({ barato: 5.2, caro: 5.6 });
+    expect([5, 5.4, 5.8, null].map((p) => faixaDoPreco(p, faixas))).toEqual([
+      "barato",
+      "",
+      "caro",
+      "",
+    ]);
+  });
+
+  it("não destaca ninguém com poucos preços ou todos iguais", () => {
+    expect(faixasDePreco([5, 6])).toBeNull();
+    expect(faixasDePreco([5, 5, 5, 5, 5])).toBeNull();
+  });
+
+  it("resume média, menor e maior", () => {
+    expect(resumoDePrecos([5, 6, 7])).toEqual({ menor: 5, maior: 7, media: 6 });
+    expect(resumoDePrecos([])).toBeNull();
+  });
+
+  it("diz se o etanol compensa", () => {
+    const precos = (etanol: number) => [
+      { produto: "ETANOL", preco: etanol },
+      { produto: "GASOLINA COMUM", preco: 6 },
+    ];
+    expect(etanolOuGasolina(precos(4.2))).toEqual({
+      percentual: 70,
+      melhor: "etanol",
+    });
+    expect(etanolOuGasolina(precos(4.8))?.melhor).toBe("gasolina");
+    expect(etanolOuGasolina([{ produto: "ETANOL", preco: 4 }])).toBeNull();
+  });
+});
+
+describe("filtro por faixa de preço", () => {
+  const postos = [5, 5.4, 6, null].map((precoExibicao) => ({ precoExibicao }));
+  const faixas = { barato: 5, caro: 6 };
+  const precos = (faixa: "barato" | "medio" | "caro" | null) =>
+    filtrarPorFaixa(postos, faixa, faixas).map((p) => p.precoExibicao);
+
+  it("mostra só a faixa escolhida", () => {
+    expect(precos("barato")).toEqual([5]);
+    expect(precos("medio")).toEqual([5.4]);
+    expect(precos("caro")).toEqual([6]);
+    expect(precos(null)).toHaveLength(4);
+  });
+});
+
+describe("preço antigo", () => {
+  const posto = (id: string, preco: number, dataColeta: string) => ({
+    codigoSimp: id,
+    precos: [{ produto: "GASOLINA COMUM", preco, dataColeta }],
+  });
+  const lista = getPostosParaLista(
+    [
+      posto("velho", 5, "2026-09-01"),
+      posto("caro", 7, "2026-12-14"),
+      posto("barato", 6, "2026-12-01"),
+    ],
+    "GASOLINA COMUM",
+    {},
+    "MENOR_PRECO",
+    false,
+  );
+
+  it("vai para depois dos atuais e fica fora das contas", () => {
+    expect(lista.map((p) => p.codigoSimp)).toEqual(["barato", "caro", "velho"]);
+    expect(precosExibidos(lista)).toEqual([6, 7]);
   });
 });

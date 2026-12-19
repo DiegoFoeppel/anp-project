@@ -17,6 +17,7 @@ import {
 import { formatarDistancia } from "@/helpers/geo";
 import { cn } from "@/lib/utils";
 import type { Info } from "@/helpers/types";
+import { etanolOuGasolina } from "@/helpers/postos";
 import LinhaPreco from "./LinhaPreco";
 
 const TITULO = "text-sm font-medium text-foreground";
@@ -60,6 +61,7 @@ export function PostoDetails({ posto, combustivel, onClose }: PostoDetailsProps)
     (p) => p.produto !== combustivel && p.produto !== "GLP",
   );
 
+  const comparacao = etanolOuGasolina(posto.precos);
   const cidade = [posto.cidade, posto.uf].filter(Boolean).join(" - ");
   const regiao = [posto.bairro, cidade].filter(Boolean).join(", ");
   const enderecoCompleto = [posto.endereco, regiao].filter(Boolean).join(", ");
@@ -119,6 +121,17 @@ export function PostoDetails({ posto, combustivel, onClose }: PostoDetailsProps)
             {outros.map((preco) => (
               <LinhaPreco item={preco} key={preco.produto} />
             ))}
+            {comparacao && (
+              <p className='mt-2 rounded-lg border bg-muted/50 p-2.5 text-xs text-muted-foreground'>
+                <span className='font-medium text-foreground'>
+                  {comparacao.melhor === "etanol"
+                    ? "Aqui o etanol compensa."
+                    : "Aqui a gasolina compensa."}
+                </span>{" "}
+                O etanol custa {comparacao.percentual}% da gasolina comum; ele
+                vale a pena até cerca de 70%.
+              </p>
+            )}
           </section>
 
           <section className='flex flex-col gap-2'>

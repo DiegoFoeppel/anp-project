@@ -14,6 +14,7 @@ O **LPC (Levantamento de Preços de Combustíveis)** cobre só parte dos postos.
 | RF2 | Buscar postos por município + UF ou por CNPJ (14 dígitos). | `GET /api/lpc` |
 | RF3 | Enquadrar no mapa os postos da cidade buscada (`fitBounds`), ignorando pontos muito distantes; com menos de dois pontos, centralizar na cidade. | `lat`/`lng` dos postos; campo `cidade` de `/api/lpc` |
 | RF4 | Mostrar os postos no mapa com marcador da bandeira, e popup/detalhes com dados cadastrais e preços. | `postos[]` |
+| RF5b | Destacar no mapa os preços mais baratos e mais caros da lista, mostrar média/menor/maior e, no posto, se o etanol compensa. | `postos[].precos` |
 | RF5 | Listar os postos na lateral, ordenados por menor preço (padrão), maior preço, nome ou distância (com ponto marcado); avisar a data dos preços. | `postos[].precos` |
 | RF6 | Escolher o combustível de preferência e lembrar a escolha entre visitas (`localStorage`). | — |
 | RF7 | Filtrar por bairro e bandeira, usando as opções devolvidas pela API. | `filtros.bairros/bandeiras` |

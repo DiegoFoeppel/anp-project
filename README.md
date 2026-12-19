@@ -1,4 +1,4 @@
-# MapANP — frontend
+# PostosBR — frontend
 
 Dashboard em mapa para consultar os postos de combustível do Brasil com os dados abertos da ANP. Busque por cidade ou CNPJ, veja os postos no mapa e numa lista lateral, e compare os preços do combustível escolhido.
 

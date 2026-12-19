@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapPin } from "lucide-react";
+import { MapPin, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Map, MapControls, type MapRef } from "@/components/ui/map";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
   COMBUSTIVEL_PADRAO,
-  formatarDataBR,
   tiposCombustiveis,
 } from "@/helpers/functions";
 import {
   coletaMaisRecente,
+  faixasDePreco,
+  filtrarPorFaixa,
   filtrarPorNome,
   idadeDaColeta,
+  precosExibidos,
+  resumoDePrecos,
   getPostosParaLista,
   getPostosParaMapa,
 } from "@/helpers/postos";
@@ -30,6 +33,9 @@ import { AvisoInicial } from "./AvisoInicial";
 import { BuscaPerto } from "./BuscaPerto";
 import { Filters } from "./Filters";
 import CamadaPostos from "./CamadaPostos";
+import { LegendaPrecos } from "./LegendaPrecos";
+import { ResumoDePrecos } from "./ResumoDePrecos";
+import { SobreDialog } from "./SobreDialog";
 import { PontoDeBusca } from "./PontoDeBusca";
 import { PostoDetails } from "./PostoDetails";
 import RenderPostosList from "./RenderPostosList";
@@ -58,6 +64,7 @@ export function MapView() {
 
   const [buscaNome, setBuscaNome] = useState("");
   const [escolhendo, setEscolhendo] = useState(false);
+  const [barraAberta, setBarraAberta] = useState(true);
   const localizacao = useLocalizacao();
   // imprecisão da localização; `ponto` diz a qual marcador ela se refere
   const [margem, setMargem] = useState<{
@@ -118,6 +125,27 @@ export function MapView() {
   const coleta = useMemo(
     () => coletaMaisRecente(postosParaLista),
     [postosParaLista],
+  );
+  const { faixas, resumo } = useMemo(() => {
+    const precos = precosExibidos(postosParaLista);
+    const numeros = resumoDePrecos(precos);
+    return {
+      faixas: faixasDePreco(precos),
+      resumo: numeros && {
+        ...numeros,
+        total: precos.length,
+        antigos: postosParaLista.filter((p) => p.precoAntigo).length,
+      },
+    };
+  }, [postosParaLista]);
+  // as faixas e o resumo valem para a lista toda; a faixa escolhida só esconde
+  const listaVisivel = useMemo(
+    () => filtrarPorFaixa(postosParaLista, url.faixa, faixas),
+    [postosParaLista, url.faixa, faixas],
+  );
+  const mapaVisivel = useMemo(
+    () => filtrarPorFaixa(postosParaMapa, url.faixa, faixas),
+    [postosParaMapa, url.faixa, faixas],
   );
   const idade = coleta ? idadeDaColeta(coleta, new Date()) : "";
 
@@ -180,7 +208,7 @@ export function MapView() {
     setEscolhendo(false);
     setBuscaNome("");
     mudarUrl(
-      { busca: proxima, bairro: "", bandeira: "", posto: null },
+      { busca: proxima, bairro: "", bandeira: "", faixa: null, posto: null },
       true,
     );
   };
@@ -251,8 +279,12 @@ export function MapView() {
 
   return (
     <div className='flex h-screen w-screen'>
-      <aside className='flex h-full w-[380px] flex-shrink-0 flex-col gap-3 overflow-y-auto border-r bg-background p-4'>
-        <h2>MapANP</h2>
+      <aside
+        id='barra-lateral'
+        hidden={!barraAberta}
+        className='flex h-full w-[380px] flex-shrink-0 flex-col gap-3 overflow-y-auto border-r bg-background p-4 [&[hidden]]:hidden'
+      >
+        <h2>PostosBR</h2>
         <Separator />
 
         <SearchInput onBuscar={pesquisar} />
@@ -320,8 +352,8 @@ export function MapView() {
               <MapPin size={16} className='shrink-0 text-primary' />
               <span>
                 {cidade && `${cidade.nome}, ${cidade.uf} · `}
-                {postosParaLista.length}{" "}
-                {postosParaLista.length === 1 ? "posto" : "postos"}
+                {listaVisivel.length}{" "}
+                {listaVisivel.length === 1 ? "posto" : "postos"}
               </span>
             </p>
 
@@ -340,25 +372,31 @@ export function MapView() {
               }
             />
 
-            {coleta && (
-              <p className='text-xs text-muted-foreground'>
-                Preços coletados até {formatarDataBR(coleta)}
-                {idade && ` (${idade})`}
-              </p>
+            {resumo && coleta && (
+              <ResumoDePrecos
+                resumo={resumo}
+                combustivel={combustivel}
+                local={cidade ? `${cidade.nome}, ${cidade.uf}` : ""}
+                coleta={coleta}
+                idade={idade}
+              />
             )}
 
             <Separator />
 
             <RenderPostosList
-              postos={postosParaLista}
+              postos={listaVisivel}
               combustivel={combustivel}
               onSelect={abrirPosto}
             />
           </>
         )}
+        <div className='mt-auto'>
+          <SobreDialog />
+        </div>
       </aside>
 
-      <main className='flex-1 h-full'>
+      <main className='relative flex-1 h-full'>
         <Map ref={mapRef} center={[-38.5434, -3.71839]} zoom={11}>
           <PontoDeBusca
             ponto={ponto}
@@ -369,13 +407,32 @@ export function MapView() {
           />
 
           <CamadaPostos
-            postos={postosParaMapa}
+            postos={mapaVisivel}
+            faixas={faixas}
             onSelect={(posto) => mudarUrl({ posto: posto.codigoSimp })}
             bloqueado={escolhendo}
           />
 
           <MapControls />
         </Map>
+        <Button
+          variant='outline'
+          size='icon-lg'
+          className='absolute top-3 left-3 bg-background shadow-sm'
+          aria-label={barraAberta ? "Esconder a barra" : "Mostrar a barra"}
+          title={barraAberta ? "Esconder a barra" : "Mostrar a barra"}
+          aria-expanded={barraAberta}
+          aria-controls='barra-lateral'
+          onClick={() => setBarraAberta(!barraAberta)}
+        >
+          {barraAberta ? <PanelLeftClose /> : <PanelLeftOpen />}
+        </Button>
+        {faixas && (
+          <LegendaPrecos
+            escolhida={url.faixa}
+            onEscolher={(faixa) => mudarUrl({ faixa })}
+          />
+        )}
       </main>
 
       <PostoDetails
