@@ -1,5 +1,6 @@
 import { LoaderCircle, LocateFixed, MapPinned, X } from "lucide-react";
 import { Button } from "./ui/button";
+import { RAIOS } from "@/helpers/url";
 import {
   formatarDistancia,
   MARGEM_IMPRECISA_METROS,
@@ -7,7 +8,6 @@ import {
   type Ponto,
 } from "@/helpers/geo";
 
-export const RAIOS = [2000, 5000, 10000];
 
 type BuscaPertoProps = {
   ponto: Ponto | null;
@@ -41,7 +41,7 @@ export function BuscaPerto({
   onLimpar,
 }: BuscaPertoProps) {
   return (
-    <div className='my-2 flex flex-col gap-2'>
+    <div className='flex flex-col gap-2'>
       <div className='grid grid-cols-2 gap-2'>
         {/* clicar de novo enquanto localiza cancela o pedido */}
         <Button variant='outline' aria-busy={localizando} onClick={onPertoDeMim}>

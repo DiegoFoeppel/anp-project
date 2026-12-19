@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Combobox,
   ComboboxContent,
@@ -33,15 +34,15 @@ type SelectProps = {
 
 export function SelectSimples({ data, nome, onSelect, value }: SelectProps) {
   return (
-    <Field className='w-full mb-2 p-0'>
-      <FieldLabel>{nome}</FieldLabel>
+    <Field orientation='horizontal'>
+      <FieldLabel className='flex-none!'>{nome}</FieldLabel>
       <Select
         value={value}
         onValueChange={(currentValue) => {
           onSelect(currentValue ?? "");
         }}
       >
-        <SelectTrigger>
+        <SelectTrigger className='flex-1' aria-label={nome}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
@@ -58,7 +59,13 @@ export function SelectSimples({ data, nome, onSelect, value }: SelectProps) {
   );
 }
 
-export function SelectCombo({ data, nome, onSelect, value }: SelectProps) {
+export function SelectCombo({
+  data,
+  nome,
+  onSelect,
+  value,
+  icone,
+}: SelectProps & { icone?: (item: string) => ReactNode }) {
   return (
     <>
       <Combobox
@@ -70,11 +77,13 @@ export function SelectCombo({ data, nome, onSelect, value }: SelectProps) {
         }}
       >
         <ComboboxInput placeholder={nome} showClear />
-        <ComboboxContent>
+        {/* mais largo que o campo, que divide a linha com outro */}
+        <ComboboxContent className='min-w-64'>
           <ComboboxEmpty>Nenhum item encontrado.</ComboboxEmpty>
           <ComboboxList>
             {(item) => (
               <ComboboxItem key={item} value={item}>
+                {icone?.(item)}
                 {item}
               </ComboboxItem>
             )}

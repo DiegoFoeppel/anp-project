@@ -1,10 +1,3 @@
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import { Button } from "@/components/ui/button";
 import { logoDaBandeira } from "@/helpers/bandeiras";
 import {
   formatarDataBR,
@@ -12,26 +5,37 @@ import {
   unidadeDoProduto,
 } from "@/helpers/functions";
 import { formatarDistancia } from "@/helpers/geo";
-import { MapPin, Fuel, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { coletaMaisRecente, diasEntre } from "@/helpers/postos";
+import { MapPin, Fuel } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Info } from "@/helpers/types";
 
 type CartaoPostoProps = {
   posto: Info;
   combustivel: string;
+  // data mais nova da lista: só aparece a data de quem está atrás dela
+  recente: string | null;
   onClick: (posto: Info) => void;
 };
 
-const CartaoPosto = ({ posto, combustivel, onClick }: CartaoPostoProps) => {
+const CartaoPosto = ({
+  posto,
+  combustivel,
+  recente,
+  onClick,
+}: CartaoPostoProps) => {
   const logo = logoDaBandeira(posto.distribuidora);
   // injetado por getPostosParaLista, para o combustível escolhido
   const preco = posto.precoExibicao;
   const semLocal = posto.lat === null || posto.lng === null;
+  const atrasado =
+    !!posto.dataColeta && !!recente && diasEntre(posto.dataColeta, recente) > 7;
 
   return (
-    <div
+    <button
+      type='button'
       onClick={() => onClick(posto)}
-      className='group cursor-pointer rounded-xl border bg-card p-4 transition-all hover:border-primary/40 hover:shadow-md flex flex-col justify-between gap-3'
+      className='group flex w-full cursor-pointer flex-col justify-between gap-3 rounded-xl border bg-card p-4 text-left transition-all outline-none hover:border-primary/40 hover:shadow-md focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
     >
       {/* Cabeçalho: nome + preço em destaque */}
       <div className='flex items-start justify-between gap-3'>
@@ -49,14 +53,14 @@ const CartaoPosto = ({ posto, combustivel, onClick }: CartaoPostoProps) => {
           )}
 
           <div className='min-w-0'>
-            <h3 className='truncate font-semibold text-sm text-foreground group-hover:text-primary transition-colors'>
+            <span className='block truncate font-semibold text-sm text-foreground group-hover:text-primary transition-colors'>
               {posto.razaoSocial || "Posto sem nome"}
-            </h3>
-            <p className='truncate text-xs text-muted-foreground'>
+            </span>
+            <span className='block truncate text-xs text-muted-foreground'>
               {posto.distribuidora || "Bandeira não informada"}
               {posto.distancia != null &&
                 ` · ${formatarDistancia(posto.distancia)}`}
-            </p>
+            </span>
           </div>
         </div>
 
@@ -70,9 +74,9 @@ const CartaoPosto = ({ posto, combustivel, onClick }: CartaoPostoProps) => {
                   {unidadeDoProduto(combustivel)}
                 </span>
               </span>
-              {posto.dataColeta && (
+              {atrasado && (
                 <span className='text-[10px] text-muted-foreground'>
-                  {formatarDataBR(posto.dataColeta)}
+                  de {formatarDataBR(posto.dataColeta)}
                 </span>
               )}
             </>
@@ -93,34 +97,30 @@ const CartaoPosto = ({ posto, combustivel, onClick }: CartaoPostoProps) => {
           {semLocal && <span className='italic'>Sem localização no mapa</span>}
         </div>
       </div>
-    </div>
+    </button>
   );
 };
 
 type RenderPostosListProps = {
   postos: Info[];
   combustivel: string;
-  busca: string;
-  onBusca: (busca: string) => void;
   onSelect: (posto: Info) => void;
-  porDistancia: boolean;
-  // só existe quando há um ponto marcado
-  onPorDistancia?: (porDistancia: boolean) => void;
 };
 
 // cartões montados de cada vez; mais entram conforme a rolagem chega ao fim
 const BLOCO = 50;
 
-const Cartoes = ({
+const RenderPostosList = ({
   postos,
   combustivel,
   onSelect,
-}: Pick<RenderPostosListProps, "postos" | "combustivel" | "onSelect">) => {
+}: RenderPostosListProps) => {
   const lista = useRef<HTMLDivElement>(null);
   const fim = useRef<HTMLDivElement>(null);
   const [montados, setMontados] = useState({ de: postos, limite: BLOCO });
   // lista nova (busca, filtro ou ordem) volta ao primeiro bloco
   const limite = montados.de === postos ? montados.limite : BLOCO;
+  const recente = useMemo(() => coletaMaisRecente(postos), [postos]);
 
   useEffect(() => {
     lista.current?.scrollTo(0, 0);
@@ -141,15 +141,17 @@ const Cartoes = ({
   }, [postos, limite]);
 
   return (
+    // altura mínima: em tela baixa, a barra inteira passa a rolar
     <div
       ref={lista}
-      className='no-scrollbar flex-1 overflow-y-auto space-y-3 pb-4 my-4'
+      className='no-scrollbar flex min-h-64 flex-1 flex-col gap-3 overflow-y-auto *:shrink-0'
     >
       {postos.slice(0, limite).map((p) => (
         <CartaoPosto
           key={p.codigoSimp}
           posto={p}
           combustivel={combustivel}
+          recente={recente}
           onClick={onSelect}
         />
       ))}
@@ -157,63 +159,5 @@ const Cartoes = ({
     </div>
   );
 };
-
-const RenderPostosList = ({
-  postos,
-  combustivel,
-  busca,
-  onBusca,
-  onSelect,
-  porDistancia,
-  onPorDistancia,
-}: RenderPostosListProps) => (
-  <div className='flex flex-col flex-1 min-h-0'>
-    <InputGroup className='shrink-0'>
-      <InputGroupInput
-        value={busca}
-        onChange={(e) => onBusca(e.target.value)}
-        placeholder='Digite o nome do posto'
-      />
-      {busca && (
-        <InputGroupAddon align='inline-end'>
-          <InputGroupButton
-            size='icon-xs'
-            aria-label='Limpar busca'
-            onClick={() => onBusca("")}
-          >
-            <X />
-          </InputGroupButton>
-        </InputGroupAddon>
-      )}
-    </InputGroup>
-
-    <div className='mt-2.5 flex items-center justify-between gap-2'>
-      <p className='whitespace-nowrap'>
-        {postos.length} {postos.length === 1 ? "posto" : "postos"}
-      </p>
-      {onPorDistancia && (
-        <div className='flex gap-1'>
-          <Button
-            size='sm'
-            variant={porDistancia ? "secondary" : "ghost"}
-            aria-pressed={porDistancia}
-            onClick={() => onPorDistancia(true)}
-          >
-            Mais perto
-          </Button>
-          <Button
-            size='sm'
-            variant={porDistancia ? "ghost" : "secondary"}
-            aria-pressed={!porDistancia}
-            onClick={() => onPorDistancia(false)}
-          >
-            Menor preço
-          </Button>
-        </div>
-      )}
-    </div>
-    <Cartoes postos={postos} combustivel={combustivel} onSelect={onSelect} />
-  </div>
-);
 
 export default RenderPostosList;

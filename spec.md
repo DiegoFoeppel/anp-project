@@ -14,12 +14,14 @@ O **LPC (Levantamento de Preços de Combustíveis)** cobre só parte dos postos.
 | RF2 | Buscar postos por município + UF ou por CNPJ (14 dígitos). | `GET /api/lpc` |
 | RF3 | Centralizar o mapa na cidade buscada (`flyTo`). | campo `cidade` de `/api/lpc` |
 | RF4 | Mostrar os postos no mapa com marcador da bandeira, e popup/detalhes com dados cadastrais e preços. | `postos[]` |
-| RF5 | Listar os postos na lateral, ordenados pelo preço do combustível escolhido (menor ou maior preço). | `postos[].precos` |
+| RF5 | Listar os postos na lateral, ordenados por menor preço (padrão), maior preço, nome ou distância (com ponto marcado); avisar a data dos preços. | `postos[].precos` |
 | RF6 | Escolher o combustível de preferência e lembrar a escolha entre visitas (`localStorage`). | — |
 | RF7 | Filtrar por bairro e bandeira, usando as opções devolvidas pela API. | `filtros.bairros/bandeiras` |
 | RF8 | Alternar entre todos os postos e só os postos com preço (LPC). | — |
 | RF9 | Buscar postos perto de um ponto marcado no mapa (botão ou botão direito), com raio de 2, 5 ou 10 km, distância e ordem por distância ou preço. Também a partir da localização atual ("Perto de mim"). | `GET /api/lpc/coordinates` |
 | RF10 | Mostrar a data de coleta do preço e formatar valores em R$. | `precos[].dataColeta`, `precoNumero` |
+
+A busca, o combustível, os filtros, a ordem e o posto aberto ficam na URL: recarregar, voltar e compartilhar o link mantêm a tela.
 
 ## Requisitos não funcionais
 

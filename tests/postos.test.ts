@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { aplicarFiltros, getPostosParaLista, getPostosParaMapa } from "../src/helpers/postos";
+import {
+  aplicarFiltros,
+  coletaMaisRecente,
+  getPostosParaLista,
+  getPostosParaMapa,
+  idadeDaColeta,
+} from "../src/helpers/postos";
 
 const base = {
   id: "1",
@@ -121,5 +127,43 @@ describe("data de coleta do preço exibido", () => {
   it("fica null quando o posto não tem o combustível", () => {
     const [r] = getPostosParaLista([{ ...base, precos: [] }], "GASOLINA COMUM", {}, "", false);
     expect(r.dataColeta).toBeNull();
+  });
+});
+
+describe("data da coleta", () => {
+  it("pega a data mais nova e ignora quem não tem preço", () => {
+    expect(
+      coletaMaisRecente([
+        { dataColeta: "2026-08-28" },
+        { dataColeta: null },
+        { dataColeta: "2026-09-14" },
+      ]),
+    ).toBe("2026-09-14");
+    expect(coletaMaisRecente([])).toBeNull();
+  });
+
+  it("só informa a idade quando o preço está velho", () => {
+    expect(idadeDaColeta("2026-09-14", "2026-09-20")).toBe("");
+    expect(idadeDaColeta("2026-09-14", "2026-10-14")).toBe("há 30 dias");
+    expect(idadeDaColeta("2026-09-14", "2026-12-18")).toBe("há 3 meses");
+  });
+});
+
+describe("data da coleta", () => {
+  it("pega a data mais nova e ignora quem não tem preço", () => {
+    expect(
+      coletaMaisRecente([
+        { dataColeta: "2026-08-28" },
+        { dataColeta: null },
+        { dataColeta: "2026-09-14" },
+      ]),
+    ).toBe("2026-09-14");
+    expect(coletaMaisRecente([])).toBeNull();
+  });
+
+  it("só informa a idade quando o preço está velho", () => {
+    expect(idadeDaColeta("2026-09-14", "2026-09-20")).toBe("");
+    expect(idadeDaColeta("2026-09-14", "2026-10-14")).toBe("há 30 dias");
+    expect(idadeDaColeta("2026-09-14", "2026-12-18")).toBe("há 3 meses");
   });
 });

@@ -27,17 +27,18 @@ There is no lint gate in the build. Check types with `npx tsc -b`.
 ## Architecture
 
 - **Data layer** (`src/api/axios.ts` → `src/services/postosService.ts` → `src/hooks/*`): axios instance, service functions (`/api/postos/cidades`, `/api/lpc`, `/api/lpc/coordinates`, all using axios `params`), and TanStack Query hooks (only the city autocomplete uses one). Always go through the service, never call axios in components. `QueryClientProvider` is set up in `App.tsx`.
-- **Main screen** (`src/components/MapView.tsx`): the single stateful container. It owns postos, filters, selected city, name search, selected station, fuel type (persisted in `localStorage` under `combustivel`), and the "only with price" toggle. `SearchInput` calls the service and hands the whole response back through `onResultado`. The list (`RenderPostosList`) and the map (`CamadaPostos`) are fed by the same filtered data. Station details (`PostoDetails`) are a non-modal sheet, so the map stays usable.
+- **State**: whatever is shareable lives in the URL (`src/helpers/url.ts`, `src/hooks/useUrl.ts`): the search (city, CNPJ or point+radius), fuel, filters, sort and open station. Searches push a history entry; filters replace it. Server data comes from one query, `usePostosQuery`; don't copy it into component state.
+- **Main screen** (`src/components/MapView.tsx`): derives everything from the URL and the query. Local state is only momentary (name search, picking a point, geolocation). `SearchInput` fetches through the same query options and only applies searches that return stations. Station details (`PostoDetails`) are a non-modal sheet, so the map stays usable.
 - **Performance**: stations are a MapLibre GeoJSON source drawn on the canvas (`CamadaPostos`, chip images from `src/helpers/marcador.ts`), clustered above 300. Never render one DOM `MapMarker` per station; the list mounts cards in blocks of 50.
-- **Nearby search**: `BuscaPerto` (sidebar) and `PontoDeBusca` (map), with `useBuscaPertoMutation` and `useLocalizacao`.
+- **Nearby search**: `BuscaPerto` (sidebar) and `PontoDeBusca` (map), with `useLocalizacao`.
 - **Formatting**: always use `formatarPreco`, `unidadeDoProduto` and `siglaDoProduto` from `src/helpers/functions.ts`.
-- **Derived data** (`src/helpers/postos.ts`): `getPostosParaMapa` / `getPostosParaLista` apply the bairro/bandeira filters, compute `precoExibicao` for the selected fuel, and sort; they're memoized in `MyMap`. Shared types are in `src/helpers/types.ts`; fuel types and misc helpers in `src/helpers/functions.ts`; brand logos in `src/helpers/logos.ts`.
+- **Derived data** (`src/helpers/postos.ts`): `getPostosParaMapa` / `getPostosParaLista` apply the bairro/bandeira filters, compute `precoExibicao` for the selected fuel, and sort; they're memoized in `MapView`. Shared types are in `src/helpers/types.ts`; fuel types and misc helpers in `src/helpers/functions.ts`; brand logos in `src/helpers/logos.ts`.
 
 ## Known rough edges
 
 See `REVIEW.md` for the full list. Code comments and identifiers are mostly in Portuguese. Highlights:
 
-- `SearchInput` calls the service directly and keeps loading/error in local state instead of a TanStack Query mutation. The API returns `distribuidora` (not `bandeira`); the UI labels it "Bandeira" and filters on `distribuidora`. Resolve brand and logo only through `src/helpers/bandeiras.ts`; never use the LPC `bandeira` column (unreliable). Prices arrive as text (`"7,29"`); use `precoComoNumero` rather than `preco`. See `REVIEW.md`.
+- The API returns `distribuidora` (not `bandeira`); the UI labels it "Bandeira" and filters on `distribuidora`. Resolve brand and logo only through `src/helpers/bandeiras.ts`; never use the LPC `bandeira` column (unreliable). Prices arrive as text (`"7,29"`); use `precoComoNumero` rather than `preco`. See `REVIEW.md`.
 
 ## Git workflow
 

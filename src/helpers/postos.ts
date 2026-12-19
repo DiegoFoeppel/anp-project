@@ -129,3 +129,25 @@ export const getPostosParaLista = (
         : a.precoExibicao - b.precoExibicao;
     });
 };
+
+// data mais nova (AAAA-MM-DD) entre os preços exibidos; null sem nenhum preço
+export const coletaMaisRecente = (
+  postos: { dataColeta?: string | null }[],
+): string | null =>
+  postos.reduce<string | null>(
+    (maior, { dataColeta }) =>
+      dataColeta && (!maior || dataColeta > maior) ? dataColeta : maior,
+    null,
+  );
+
+const DIA = 86_400_000;
+
+export const diasEntre = (de: string, ate: Date | string) =>
+  Math.floor((new Date(ate).getTime() - new Date(de).getTime()) / DIA);
+
+// "há 3 meses"; vazio enquanto o preço ainda é recente (até 2 semanas)
+export const idadeDaColeta = (data: string, hoje: Date | string) => {
+  const dias = diasEntre(data, hoje);
+  if (dias <= 14) return "";
+  return dias < 60 ? `há ${dias} dias` : `há ${Math.floor(dias / 30)} meses`;
+};

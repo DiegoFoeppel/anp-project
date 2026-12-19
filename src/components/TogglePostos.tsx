@@ -8,9 +8,9 @@ type TogglePostosProps = {
 
 export function TogglePostos({ mode, setMode }: TogglePostosProps) {
   return (
-    <div className='flex items-center space-x-2'>
+    <div className='flex items-center gap-2'>
       <Switch id='postos-view' checked={mode} onCheckedChange={setMode} />
-      <Label htmlFor='postos-view'>Postos com preços</Label>
+      <Label htmlFor='postos-view'>Só com preço</Label>
     </div>
   );
 }
